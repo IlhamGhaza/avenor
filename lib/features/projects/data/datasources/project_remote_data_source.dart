@@ -271,6 +271,22 @@ class ProjectRemoteDataSource {
     return AnalyticsOverview.fromJson(_obj(res.data));
   }
 
+  Future<({String qrToken, String? imageUrl})> getUnitQr(String unitId) async {
+    final res = await _dio.get<Map<String, dynamic>>('/v1/units/$unitId/qr');
+    final data = _obj(res.data);
+    return (
+      qrToken: data['qr_token'] as String? ?? unitId,
+      imageUrl: data['image_url'] as String?,
+    );
+  }
+
+  Future<PropertyUnit> getUnitByQr(String qrToken) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '/v1/units/by-qr/${Uri.encodeComponent(qrToken)}',
+    );
+    return PropertyUnit.fromJson(_obj(res.data));
+  }
+
   List<Map<String, dynamic>> _list(Map<String, dynamic>? raw) {
     final data = raw?['data'];
     if (data is List) return data.whereType<Map<String, dynamic>>().toList();

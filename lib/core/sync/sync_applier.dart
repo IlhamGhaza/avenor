@@ -138,6 +138,7 @@ class SyncApplier {
               inspectionType: Value(
                 row['inspection_type'] as String? ?? 'initial',
               ),
+              parentInspectionId: Value(row['parent_inspection_id'] as String?),
               status: row['status'] as String? ?? 'scheduled',
               scheduledFor: Value(row['scheduled_for'] as String?),
               startedAt: Value(row['started_at'] as String?),
@@ -225,8 +226,76 @@ class SyncApplier {
               displayUrl: Value(urls?['display'] as String?),
               sha256: Value(row['sha256'] as String?),
               deviceCapturedAt: Value(row['device_captured_at'] as String?),
+              serverReceivedAt: Value(row['server_received_at'] as String?),
+              gpsLat: Value((row['gps_lat'] as num?)?.toDouble()),
+              gpsLng: Value((row['gps_lng'] as num?)?.toDouble()),
+              gpsAccuracyMeters: Value(
+                (row['gps_accuracy_meters'] as num?)?.toDouble(),
+              ),
+              deviceModel: Value(row['device_model'] as String?),
+              annotationsJson: Value(
+                row['annotations'] != null ? jsonEncode(row['annotations']) : null,
+              ),
+              annotationsVersion: Value(
+                (row['annotations_version'] as num?)?.toInt() ?? 0,
+              ),
               voidedAt: Value(row['voided_at'] as String?),
               voidReason: Value(row['void_reason'] as String?),
+              syncStatus: const Value('synced'),
+              updatedAtLocal: nowMs,
+            ),
+          );
+    }
+
+    for (final row in _listOf(upserts, 'floor_plans')) {
+      final urls = row['urls'] as Map<String, dynamic>?;
+      await _db.into(_db.cachedFloorPlans).insertOnConflictUpdate(
+            CachedFloorPlansCompanion.insert(
+              id: row['id'] as String,
+              organizationId: row['organization_id'] as String? ?? '',
+              projectId: row['project_id'] as String? ?? '',
+              unitTypeId: Value(row['unit_type_id'] as String?),
+              floorId: Value(row['floor_id'] as String?),
+              name: row['name'] as String? ?? 'Floor plan',
+              thumbUrl: Value(urls?['thumb'] as String? ?? row['thumb_url'] as String?),
+              displayUrl: Value(
+                urls?['display'] as String? ?? row['display_url'] as String?,
+              ),
+            ),
+          );
+    }
+
+    for (final row in _listOf(upserts, 'floor_plan_markers')) {
+      final defectId = row['defect_id'] as String? ?? '';
+      if (defectId.isEmpty || locked.contains('defect:$defectId')) continue;
+      await _db.into(_db.localDefectMarkers).insertOnConflictUpdate(
+            LocalDefectMarkersCompanion.insert(
+              defectId: defectId,
+              floorPlanId: row['floor_plan_id'] as String? ?? '',
+              x: (row['x'] as num?)?.toDouble() ?? 0.5,
+              y: (row['y'] as num?)?.toDouble() ?? 0.5,
+              syncStatus: const Value('synced'),
+              updatedAtLocal: nowMs,
+            ),
+          );
+    }
+
+    for (final row in _listOf(upserts, 'comments')) {
+      final id = row['id'] as String? ?? '';
+      if (id.isEmpty || locked.contains('comment:$id')) continue;
+      await _db.into(_db.localDefectComments).insertOnConflictUpdate(
+            LocalDefectCommentsCompanion.insert(
+              id: id,
+              organizationId: row['organization_id'] as String? ?? '',
+              projectId: row['project_id'] as String? ?? '',
+              defectId: row['defect_id'] as String? ?? '',
+              authorId: Value(row['author_id'] as String?),
+              authorName: row['author_name'] as String? ?? 'Member',
+              body: row['body'] as String? ?? '',
+              mentionsJson: Value(jsonEncode(row['mentions'] ?? const [])),
+              internal: Value((row['internal'] as bool?) ?? false),
+              createdAtIso: row['created_at'] as String? ??
+                  DateTime.now().toUtc().toIso8601String(),
               syncStatus: const Value('synced'),
               updatedAtLocal: nowMs,
             ),

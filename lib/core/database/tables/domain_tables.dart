@@ -100,6 +100,7 @@ class LocalInspections extends Table {
   TextColumn get templateVersionId => text()();
   TextColumn get inspectorId => text().nullable()();
   TextColumn get inspectionType => text().withDefault(const Constant('initial'))();
+  TextColumn get parentInspectionId => text().nullable()();
   TextColumn get status => text()();
   TextColumn get scheduledFor => text().nullable()();
   TextColumn get startedAt => text().nullable()();
@@ -178,9 +179,79 @@ class LocalEvidence extends Table {
   TextColumn get displayUrl => text().nullable()();
   TextColumn get sha256 => text().nullable()();
   TextColumn get deviceCapturedAt => text().nullable()();
+  TextColumn get serverReceivedAt => text().nullable()();
+  RealColumn get gpsLat => real().nullable()();
+  RealColumn get gpsLng => real().nullable()();
+  RealColumn get gpsAccuracyMeters => real().nullable()();
+  TextColumn get deviceModel => text().nullable()();
+  TextColumn get annotationsJson => text().nullable()();
+  IntColumn get annotationsVersion => integer().withDefault(const Constant(0))();
   TextColumn get voidedAt => text().nullable()();
   TextColumn get voidReason => text().nullable()();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+  IntColumn get updatedAtLocal => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class CachedFloorPlans extends Table {
+  TextColumn get id => text()();
+  TextColumn get organizationId => text()();
+  TextColumn get projectId => text()();
+  TextColumn get unitTypeId => text().nullable()();
+  TextColumn get floorId => text().nullable()();
+  TextColumn get name => text()();
+  TextColumn get thumbUrl => text().nullable()();
+  TextColumn get displayUrl => text().nullable()();
+  TextColumn get localPath => text().nullable()();
+  IntColumn get updatedAtServer => integer().nullable()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalDefectMarkers extends Table {
+  TextColumn get defectId => text()();
+  TextColumn get floorPlanId => text()();
+  RealColumn get x => real()();
+  RealColumn get y => real()();
+  TextColumn get syncStatus => text().withDefault(const Constant('synced'))();
+  IntColumn get updatedAtLocal => integer()();
+
+  @override
+  Set<Column> get primaryKey => {defectId};
+}
+
+class LocalDefectComments extends Table {
+  TextColumn get id => text()();
+  TextColumn get organizationId => text()();
+  TextColumn get projectId => text()();
+  TextColumn get defectId => text()();
+  TextColumn get authorId => text().nullable()();
+  TextColumn get authorName => text()();
+  TextColumn get body => text()();
+  TextColumn get mentionsJson => text().withDefault(const Constant('[]'))();
+  BoolColumn get internal => boolean().withDefault(const Constant(false))();
+  TextColumn get createdAtIso => text()();
+  TextColumn get syncStatus => text().withDefault(const Constant('synced'))();
+  IntColumn get updatedAtLocal => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class CachedNotifications extends Table {
+  TextColumn get id => text()();
+  TextColumn get organizationId => text()();
+  TextColumn get type => text()();
+  TextColumn get title => text()();
+  TextColumn get body => text()();
+  TextColumn get resourceType => text().nullable()();
+  TextColumn get resourceId => text().nullable()();
+  TextColumn get readAt => text().nullable()();
+  TextColumn get createdAtIso => text()();
   IntColumn get updatedAtLocal => integer()();
 
   @override

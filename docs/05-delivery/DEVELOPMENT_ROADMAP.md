@@ -93,6 +93,23 @@ Task format: **ID · task · depends on · outcome & acceptance · tests**. Size
 
 ## Phase 2 — Advanced mobile engineering
 
+- [x] **M2-01** — Background sync (WorkManager / BGTaskScheduler), shared single-flight DB lease with foreground, connectivity/resume triggers
+- [x] **M2-02** — Backoff tuning, `Retry-After` override, 8+ attempt "Still trying" surfacing, error classification in Sync Center
+- [x] **M2-03** — Conflict detection (`serverSnapshotJson`) + Conflict Resolution UI (`F-SYN-02`, field-by-field rebase, status conflict, export copy, discard confirmation)
+- [x] **M2-04** — Isolate image compression (≤ 2560 px, JPEG q=85, EXIF strip), upload progress & retry, `preserveOriginalEvidence` policy, expired originals cleanup
+- [x] **M2-05** — GPS tagging with accuracy, permission pre-prompt, explicit "device-reported" labels
+- [x] **M2-06** — Photo annotation editor (normalized vector overlay: arrow, circle, rectangle, freehand, text; undo/redo; originals unchanged)
+- [x] **M2-07** — QR: Admin Unit QR (`A-QR-01`) generate/copy + Field QR scanner (`F-QR-01`) + Compact Inspector FAB → unit detail
+- [x] **M2-08** — Push device registration (`/v1/me/devices`) + Inbox (`F/A-NTF-01`) + `DeepLinkRouter` (cross-org switch prompt & unknown fallback)
+- [x] **M2-09** — Floor plans: Admin upload (`A-LOC-01`), Field pan/zoom viewer + severity pins + place-pin mode (`F-LOC-01`)
+- [x] **M2-10** — Prepare for offline (`GET /v1/sync/bootstrap` size preview + apply) & `StorageWatchdog` (< 1 GB warn, < 300 MB block capture)
+- [x] **M2-11** — Defect comments + `@mentions` (offline-queued, owner view hides internal comments)
+- [x] **M2-12** — Reinspection flow (`parent_inspection_id`, Admin schedule reinspection, Field pre-filled open defects notice)
+- [x] **M2-13** — Biometric unlock (`BiometricLockService` + `BiometricLockGate` + Profile toggle)
+- [x] **M2-14** — Ghost overlay of before-photo in `FieldCameraPage` (`F-EVD-01`, toggle + opacity slider)
+
+> Note (ADR-009): Phase 2 is **Contract-complete** (all 54 unit, widget, contrast, golden, import-boundary, walking-skeleton, and Phase 2 tests pass; Drift DB `schemaVersion = 3`; `dart run tool/check_imports.dart` clean across 148 files / 4 entry points). Verify live **Integrated** status against staging `avenor-be`.
+
 | ID | Task | Depends | Outcome & acceptance |
 |---|---|---|---|
 | M2-01 | Background sync (WorkManager / BGTaskScheduler), shared lease with foreground | M0-08 | Sync completes with app backgrounded (best effort); never two cycles at once |

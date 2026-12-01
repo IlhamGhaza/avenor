@@ -174,6 +174,14 @@ class AdminProjectTreePage extends GetView<AdminProjectTreeController> {
                   '/admin/projects/${controller.projectId}/units/bulk',
                 ),
               ),
+            if (perms.can('project.view', controller.projectId))
+              IconButton(
+                tooltip: 'Floor plans',
+                icon: const Icon(LucideIcons.map),
+                onPressed: () => Get.toNamed<void>(
+                  '/admin/floor-plans/${controller.projectId}',
+                ),
+              ),
             if (perms.can('project.manage', controller.projectId))
               IconButton(
                 tooltip: 'Project settings',

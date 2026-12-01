@@ -27,6 +27,7 @@ import '../../../../design_system/tokens/k_colors.dart';
 import '../../../../design_system/tokens/k_spacing.dart';
 import '../../../defects/domain/entities/defect_models.dart';
 import '../../../defects/domain/repositories/defect_repository.dart';
+import '../../../evidence/domain/entities/evidence_models.dart';
 import '../../../evidence/domain/repositories/evidence_repository.dart';
 
 class FieldRepairTasksController extends GetxController {
@@ -297,6 +298,25 @@ class FieldRepairTaskPage extends GetView<FieldRepairTaskController> {
                     onPressed: controller.startOrResume,
                   ),
                 if (d.status == 'in_progress') ...[
+                  KButton(
+                    label: 'Capture after photo (with before ghost)',
+                    icon: LucideIcons.camera,
+                    variant: KButtonVariant.secondary,
+                    onPressed: () async {
+                      final result = await Get.toNamed<dynamic>(
+                        '/field/evidence/capture',
+                        arguments: const <String, dynamic>{
+                          'ghostOverlayUrl': '',
+                        },
+                      );
+                      if (result is List<EvidenceDraft>) {
+                        for (final draft in result) {
+                          controller.afterPhotos.add(File(draft.sourcePath));
+                        }
+                      }
+                    },
+                  ),
+                  const SizedBox(height: KSpacing.s12),
                   KTextField(
                     label: 'Repair note',
                     controller: controller.noteController,

@@ -2,25 +2,26 @@
 
 > Update this file at the end of every session. Keep it short; link docs instead of copying them.
 
-**Last updated:** 2026-12-01 (Phase 1)
+**Last updated:** 2026-12-01 (Phase 2)
 
 ## Where we are
 
 | Phase | State |
 |---|---|
 | 0 Foundation | **Implemented & verified (`M0-01`…`M0-10`).** |
-| 1 Core | **Implemented & verified (`M1-01`…`M1-21`).** All 40 unit, widget, contrast, golden, import-boundary, and walking-skeleton tests pass; `dart run tool/check_imports.dart` clean (126 files, 4 entry points). |
-| 2–5 | Not started (`M2-01` next). |
+| 1 Core | **Implemented & verified (`M1-01`…`M1-21`).** |
+| 2 Advanced mobile | **Contract-complete (`M2-01`…`M2-14`).** All 54 unit, widget, contrast, golden, import-boundary, walking-skeleton, and Phase 2 tests pass; `dart run tool/check_imports.dart` clean (148 files, 4 entry points). |
+| 3–5 | Not started (`M3-01` next). |
 
 Read first: `CLAUDE.md`, `docs/00-decisions/DECISIONS.md`, `docs/00-decisions/OPEN_QUESTIONS.md`, `docs/05-delivery/DEVELOPMENT_ROADMAP.md`, `docs/04-design/UI_SKILLS_PLAYBOOK.md`.
 
-## What exists (Phase 0 + Phase 1)
+## What exists (Phase 0 + Phase 1 + Phase 2)
 
-- **Core & Auth (`M1-01`, `M1-02`):** `SessionService` (`AuthTokenProvider` with single-flight refresh & cached `/v1/me` offline launch), `PermissionService` (`can(key, projectId)`, flavor compatibility, shell priority), `DatabaseManager` (per-user/org SQLCipher DB lifecycle), `AppPreferences` (runtime theme & `en`/`id` locale), `AuthRepositoryImpl`, middlewares (`AuthMiddleware`, `AppCompatibilityMiddleware`, `OrgContextMiddleware`, `PermissionMiddleware`), shared screens (`SplashPage`, `SignInPage`, `ForgotResetPasswordPage`, `AcceptInvitationPage`, `ChooseOrganizationPage`, `WrongAppPage`, `ForbiddenPage`, `ProfilePage`, `MorePage`).
-- **Offline DB & Sync (`M0-07`, `M0-08`, `M1-19`):** Drift `schemaVersion = 2` (`CachedProjects`, `CachedBuildings`, `CachedFloors`, `CachedUnits`, `CachedRooms`, `CachedTemplateVersions`, `LocalInspections`, `LocalChecklistResponses`, `LocalDefects`, `LocalEvidence`), `SyncApplier` (upserts + tombstones without clobbering pending local writes), `DioSyncTransport` (inspections, responses, defects, multipart evidence, `/v1/sync/changes`), `SyncCoordinator`, `SyncCenterPage`.
-- **Design System additions:** `KAnswerControl`, `SlaCountdown`, `BeforeAfterCompare`.
-- **AVENOR Admin (`M1-03`…`07`, `M1-13`, `M1-14`, `M1-18`, `M1-21`):** `AdminShellPage` + `AdminPages`, `AdminOverviewView` (analytics tiles → filtered lists), `AdminProjectsView`, `AdminProjectTreePage` (buildings/floors/units/unit types/settings), `AdminBulkUnitsPage` (`dry_run` preview + create), `AdminUnitDetailPage` (rooms + owner invite), `AdminSlaPage`, `AdminMembersPage` (org members + contractor companies + tech invite), `AdminTemplatesPage` + `AdminTemplateEditorPage` (editor + live preview with `TemplateConditionEvaluator`), `AdminWorkView`, `AdminScheduleInspectionsPage`, `AdminInspectionReviewPage`, `AdminDefectsPage`, `AdminBulkAssignPage`, `AdminDefectDetailPage` (void/reopen/close/owner_visible/events timeline).
-- **AVENOR Field (`M1-08`…`12`, `M1-15`…`17`, `M1-21`):** `FieldShellPage` (Inspector, Contractor, Owner shells) + `FieldPages`, `FieldTodayView`, `FieldUnitsView`, `FieldUnitDetailPage`, `FieldInspectionOverviewPage`, `FieldChecklistPage` (`KAnswerControl`, conditions, outbox autosave), `FieldInspectionReviewPage` (signature submit moment), `FieldReportDefectPage` + `EvidenceRepositoryImpl` (documents dir + SHA-256 + multipart outbox), `FieldDefectDetailPage` (SLA + events + void/reopen), `FieldVerifyQueueView`, `FieldVerifyComparePage` (`BeforeAfterCompare` + verify/reject), `FieldRepairTasksView`, `FieldRepairTaskPage`, `FieldOwnerMyUnitView`, `FieldOwnerDefectsView`.
+- **Core, Auth & Security (`M1-01/02`, `M2-13`):** `SessionService`, `PermissionService`, `DatabaseManager` (per-user/org SQLCipher DB), `AppPreferences`, `BiometricLockService` + `BiometricLockGate` (5-min background timeout, Profile toggle), `DeepLinkRouter` (App Links, custom schemes, cross-org switch prompt, inbox fallback).
+- **Offline DB v3 & Sync v2 (`M0-07/08`, `M1-19`, `M2-01..03`, `M2-10`):** Drift `schemaVersion = 3` (adds `serverSnapshotJson`, `FileBlobs.uploadSha256/preserveOriginal`, `LocalInspections.parentInspectionId`, `LocalEvidence` GPS/annotations columns, `CachedFloorPlans`, `LocalDefectMarkers`, `LocalDefectComments`, `CachedNotifications`), `PlatformBackgroundSyncScheduler` (shared DB single-flight lease with foreground), connectivity + lifecycle resume triggers, `Retry-After` + 8-attempt "Still trying" surfacing, `ConflictResolutionPage` (`F-SYN-02`), `BootstrapService` ("Prepare for offline" with size preview), `StorageWatchdog` (< 1 GB warn, < 300 MB block capture, 14-day expired original cleanup).
+- **Evidence & Camera (`M1-10`, `M2-04..06`, `M2-14`):** `ImageCompressor` (`Isolate.run`, ≤ 2560 px, JPEG q=85, EXIF strip), `preserveOriginalEvidence` dependent upload op, `LocationCaptureService` (GPS with pre-prompt, "device-reported" labels), `EvidenceViewerAnnotatePage` (`F-EVD-02`, normalized vector overlay with undo/redo, originals untouched), `FieldCameraPage` (`F-EVD-01`, storage gate + adjustable before-photo ghost overlay).
+- **QR, Floor Plans, Comments, Reinspection & Inbox (`M2-07..09`, `M2-11/12`):** `AdminUnitQrPage` (`A-QR-01`) + `FieldQrScanPage` (`F-QR-01`) + Inspector Compact QR FAB, `FloorPlanRepositoryImpl` + `AdminFloorPlansPage` (`A-LOC-01`) + `FieldFloorPlanPage` (`F-LOC-01`, severity pins + place-pin mode), `DefectCommentsSection` (`@mentions`, offline queue, owner hides internal notes), reinspection (`parent_inspection_id`, Admin schedule + Field notice), `NotificationRepositoryImpl` + `InboxView` (`F/A-NTF-01`, FCM device registration, Today/Earlier groups).
+- **Phase 0/1 Core Flows:** Full Admin & Field shells, projects/property tree, bulk units, templates + conditions, SLA, inspections, defects, repairs, verification compare, owner views, void/reopen, timelines.
 
 ## How to run & verify
 
@@ -31,18 +32,14 @@ dart run build_runner build --delete-conflicting-outputs
 dart run tool/check_imports.dart
 flutter analyze --no-fatal-infos
 flutter test
-
-# Run against real avenor-be (override API_BASE_URL as needed):
-flutter run --flavor fieldDev -t lib/main_field.dart --dart-define-from-file=env/dev.json --dart-define=API_BASE_URL=http://localhost:8080
-flutter run --flavor adminDev -t lib/main_admin.dart --dart-define-from-file=env/dev.json --dart-define=API_BASE_URL=http://localhost:8080
 ```
 
 ## Decisions / open questions notes
 
-- `API_CONTRACT_MOBILE.md` & `avenor-be/tools/apidoc/endpoints.py` are used as the exact source of truth for all endpoints, payloads, and permission keys (no fake API in production/dev entry points `main_field.dart` / `main_admin.dart`).
-- `EvidenceRepositoryImpl` writes captures to app documents dir with SHA-256 and queues multipart upload via `SyncEngine`; live camera UI integration (`camera` / `image_picker`) can be plugged into `FieldReportDefectController.addPhoto` / `FieldRepairTaskController.afterPhotos` in Phase 2 (`M2-04`).
+- `API_CONTRACT_MOBILE.md` & `D:\dev\avenor-be\tools\apidoc\endpoints.py` remain the exact source of truth for all Phase 2 endpoints (`/v1/me/devices`, `/v1/notifications*`, `/v1/units/{id}/qr`, `/v1/units/by-qr/{token}`, `/v1/projects/{id}/floor-plans`, `/v1/defects/{id}/marker`, `/v1/defects/{id}/comments`, `/v1/evidence/{id}/original`, `/v1/evidence/{id}/annotations`, `/v1/sync/bootstrap`).
+- Platform-specific native hooks (WorkManager/BGTaskScheduler channel, native GPS channel, native camera/QR stream) are abstracted behind injectable interfaces so all business logic, DB v3, and UI flows are tested cleanly and ready for native platform glue on device builds.
 
 ## Next steps
 
-1. Run live integration smoke test against running `avenor-be` (`D:\dev\avenor-be`) with seeded users (`inspector1@avenor.test`, `pm@avenor.test`, `contractor1@avenor.test`, `owner1@avenor.test`, password `Avenor#Dev2026`).
-2. Start **Phase 2 (`M2-01`…`M2-14`)**: background sync (WorkManager), conflict resolution UI, isolate image compression + camera plugin wiring, GPS tagging, QR scan/share, FCM push + inbox, floor plans.
+1. Run live integration verification against `avenor-be` (`D:\dev\avenor-be`) for Phase 1 + Phase 2 endpoints to promote from **Contract-complete** to **Integrated**.
+2. Start **Phase 3 (`M3-01`…`M3-06`)**: Digital handover board, online-only signature pad (`KSignaturePad`), Inspector/PM/Owner approvals, server PDF generation polling + viewer, QR document verification.

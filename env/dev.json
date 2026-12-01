@@ -1,6 +1,6 @@
 {
   "ENV": "dev",
-  "API_BASE_URL": "http://10.0.2.2:8080",
+  "API_BASE_URL": "http://10.0.2.2:8081",
   "USE_FAKE_API": false,
   "SENTRY_DSN": ""
 }

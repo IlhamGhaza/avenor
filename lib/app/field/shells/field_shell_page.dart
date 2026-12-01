@@ -42,6 +42,7 @@ class FieldShellPage extends GetView<FieldShellController> {
     this.contractorTasksBuilder,
     this.ownerMyUnitBuilder,
     this.ownerDefectsBuilder,
+    this.inboxBuilder,
   });
 
   final WidgetBuilder? inspectorTodayBuilder;
@@ -50,6 +51,7 @@ class FieldShellPage extends GetView<FieldShellController> {
   final WidgetBuilder? contractorTasksBuilder;
   final WidgetBuilder? ownerMyUnitBuilder;
   final WidgetBuilder? ownerDefectsBuilder;
+  final WidgetBuilder? inboxBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -62,12 +64,23 @@ class FieldShellPage extends GetView<FieldShellController> {
       final destinations = _destinationsFor(shell, localeCode);
       final idx = controller.selectedTab.value.clamp(0, destinations.length - 1);
 
+      final showQrFab =
+          shell == FieldShellKind.inspector && (idx == 0 || idx == 1);
+      final isCompact = MediaQuery.sizeOf(context).width < 600;
+
       return AdaptiveScaffold(
         appBar: AppBar(
           title: Text(destinations[idx].label),
         ),
         banner: session.isOfflineSession.value
             ? _OfflineBanner(localeCode: localeCode)
+            : null,
+        floatingActionButton: showQrFab && isCompact
+            ? FloatingActionButton.extended(
+                onPressed: () => Get.toNamed<void>(FieldRoutes.qrScan),
+                icon: const Icon(LucideIcons.scanLine),
+                label: Text(localeCode == 'id' ? 'Pindai QR' : 'Scan unit'),
+              )
             : null,
         destinations: destinations,
         selectedIndex: idx,
@@ -100,6 +113,11 @@ class FieldShellPage extends GetView<FieldShellController> {
             label: isId ? 'Verifikasi' : 'Verify',
           ),
           AdaptiveDestination(
+            icon: LucideIcons.bell,
+            selectedIcon: LucideIcons.bell,
+            label: isId ? 'Kotak masuk' : 'Inbox',
+          ),
+          AdaptiveDestination(
             icon: LucideIcons.menu,
             selectedIcon: LucideIcons.menu,
             label: isId ? 'Lainnya' : 'More',
@@ -115,6 +133,11 @@ class FieldShellPage extends GetView<FieldShellController> {
             icon: LucideIcons.building2,
             selectedIcon: LucideIcons.building2,
             label: 'Units',
+          ),
+          AdaptiveDestination(
+            icon: LucideIcons.bell,
+            selectedIcon: LucideIcons.bell,
+            label: isId ? 'Kotak masuk' : 'Inbox',
           ),
           AdaptiveDestination(
             icon: LucideIcons.menu,
@@ -179,11 +202,17 @@ class FieldShellPage extends GetView<FieldShellController> {
                 headline: 'Units',
                 message: 'No units cached yet.',
               ),
-          _ => inspectorVerifyBuilder?.call(context) ??
+          2 => inspectorVerifyBuilder?.call(context) ??
               const EmptyState(
                 icon: LucideIcons.badgeCheck,
                 headline: 'Nothing to verify',
                 message: 'Repairs ready for verification will appear here.',
+              ),
+          _ => inboxBuilder?.call(context) ??
+              const EmptyState(
+                icon: LucideIcons.bell,
+                headline: 'No notifications yet',
+                message: 'Assignments and updates will appear here.',
               ),
         },
       FieldShellKind.contractor => switch (index) {
@@ -193,11 +222,17 @@ class FieldShellPage extends GetView<FieldShellController> {
                 headline: 'No repair tasks assigned to you',
                 message: 'Assigned repairs will appear here.',
               ),
-          _ => inspectorUnitsBuilder?.call(context) ??
+          1 => inspectorUnitsBuilder?.call(context) ??
               const EmptyState(
                 icon: LucideIcons.building2,
                 headline: 'Units',
                 message: 'Units with assigned defects will appear here.',
+              ),
+          _ => inboxBuilder?.call(context) ??
+              const EmptyState(
+                icon: LucideIcons.bell,
+                headline: 'No notifications yet',
+                message: 'Assignments and updates will appear here.',
               ),
         },
       FieldShellKind.owner => switch (index) {

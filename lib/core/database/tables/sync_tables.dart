@@ -18,6 +18,7 @@ class SyncOperations extends Table {
   IntColumn get leaseUntil => integer().nullable()();
   TextColumn get lastErrorCode => text().nullable()();
   TextColumn get lastErrorMessage => text().nullable()();
+  TextColumn get serverSnapshotJson => text().nullable()();
   IntColumn get createdAt => integer()();
 
   @override
@@ -30,8 +31,11 @@ class FileBlobs extends Table {
   TextColumn get originalPath => text()();
   TextColumn get uploadPath => text().nullable()();
   TextColumn get sha256 => text()();
+  TextColumn get uploadSha256 => text().nullable()();
   IntColumn get sizeBytes => integer()();
   TextColumn get mimeType => text()();
+  BoolColumn get preserveOriginal =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get state =>
       text()(); // stored, compressing, ready, uploading, committed, cleanup_due
   IntColumn get cleanupAfter => integer().nullable()();

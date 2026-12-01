@@ -153,6 +153,141 @@ class FakeRemoteDataSource implements HttpClientAdapter {
     if (path.startsWith('/v1/sync/changes') && method == 'GET') {
       return (200, AvenorFixtures.syncChanges());
     }
+    if (path.startsWith('/v1/sync/bootstrap') && method == 'GET') {
+      return (
+        200,
+        {
+          'data': {
+            'estimated_bytes': 1420000,
+            'cursor': 'bootstrap-cursor-1',
+            'upserts': (AvenorFixtures.syncChanges()['data']
+                as Map<String, Object?>)['upserts'],
+            'tombstones': const <Object>[],
+            'template_versions': const <Object>[],
+          },
+          'meta': {'request_id': 'fake-bootstrap'},
+        },
+      );
+    }
+    if (path == '/v1/me/devices' && method == 'POST') {
+      return (
+        201,
+        {
+          'data': {'registered': true},
+          'meta': {'request_id': 'fake-device-reg'},
+        },
+      );
+    }
+    if (path.startsWith('/v1/me/devices/') && method == 'DELETE') {
+      return (200, {'data': {'unregistered': true}});
+    }
+    if (path == '/v1/notifications' && method == 'GET') {
+      return (
+        200,
+        {
+          'data': [
+            {
+              'id': 'ntf-1',
+              'organization_id': AvenorFixtures.organizationId,
+              'type': 'defect_assigned',
+              'title': 'New defect assigned in Unit A-1203',
+              'body': 'Hairline crack on bathroom wall tile, 30 cm.',
+              'resource_type': 'defect',
+              'resource_id': AvenorFixtures.defectId,
+              'created_at': DateTime.now().toUtc().toIso8601String(),
+            },
+          ],
+          'meta': {'request_id': 'fake-notifications'},
+        },
+      );
+    }
+    if (path.startsWith('/v1/notifications/') && method == 'POST') {
+      return (200, {'data': {'ok': true}});
+    }
+    if (path.endsWith('/qr') && method == 'GET') {
+      return (
+        200,
+        {
+          'data': {
+            'qr_token': 'qr-unit-a1203',
+            'image_url': null,
+          },
+        },
+      );
+    }
+    if (path.startsWith('/v1/units/by-qr/') && method == 'GET') {
+      return (
+        200,
+        {
+          'data': {
+            'id': AvenorFixtures.unitId,
+            'project_id': AvenorFixtures.projectId,
+            'code': 'A-1203',
+            'building_name': 'Tower A',
+            'floor_label': '12',
+            'status': 'active',
+          },
+        },
+      );
+    }
+    if (path.contains('/floor-plans') && method == 'GET') {
+      return (
+        200,
+        {
+          'data': [
+            {
+              'id': 'fp-type-2br',
+              'project_id': AvenorFixtures.projectId,
+              'name': 'Tower A — Type 2BR',
+            },
+          ],
+        },
+      );
+    }
+    if (path.contains('/floor-plans') && method == 'POST') {
+      return (
+        201,
+        {
+          'data': {
+            'id': 'fp-uploaded-1',
+            'project_id': AvenorFixtures.projectId,
+            'name': 'Uploaded Plan',
+          },
+        },
+      );
+    }
+    if (path.endsWith('/marker') && method == 'PUT') {
+      return (200, {'data': {'ok': true}});
+    }
+    if (path.endsWith('/comments') && method == 'GET') {
+      return (200, {'data': const <Object>[]});
+    }
+    if (path.endsWith('/comments') && method == 'POST') {
+      return (
+        201,
+        {
+          'data': {
+            'id': 'cmt-1',
+            'defect_id': AvenorFixtures.defectId,
+            'author_name': 'Rina Inspector',
+            'body': 'Tile batch arrives Thursday.',
+            'created_at': DateTime.now().toUtc().toIso8601String(),
+          },
+        },
+      );
+    }
+    if (path.startsWith('/v1/evidence') &&
+        (method == 'POST' || method == 'PUT')) {
+      return (
+        201,
+        {
+          'data': {
+            'id': 'ev-1',
+            'server_received_at': DateTime.now().toUtc().toIso8601String(),
+          },
+        },
+      );
+    }
     if (path.startsWith('/v1/defects') && method == 'POST') {
       return (
         201,

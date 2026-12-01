@@ -27,5 +27,12 @@
   "errUpdateRequired": "Perbarui aplikasi AVENOR untuk melanjutkan. Data yang menunggu sinkron tetap aman di ponsel ini.",
   "errStorage": "Gagal menyimpan data di ponsel ini. Periksa ruang penyimpanan.",
   "errServer": "Terjadi kendala pada server. Coba lagi.",
-  "errServerWithRef": "Terjadi kendala pada server. Coba lagi. (Ref {ref})"
+  "errServerWithRef": "Terjadi kendala pada server. Coba lagi. (Ref {ref})",
+  "inboxTitle": "Kotak masuk",
+  "resolveConflictTitle": "Selesaikan konflik",
+  "prepareOfflineTitle": "Siapkan mode offline",
+  "floorPlansTitle": "Denah lantai",
+  "scanUnitQrTitle": "Pindai QR unit",
+  "biometricUnlockTitle": "Kunci biometrik",
+  "deviceReportedLabel": "Dilaporkan perangkat"
 }

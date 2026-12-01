@@ -15,6 +15,7 @@ abstract interface class InspectionRepository {
     required String inspectorId,
     required String scheduledFor,
     String inspectionType = 'initial',
+    String? parentInspectionId,
   });
   Future<Result<List<Map<String, dynamic>>>> bulkScheduleInspections(
     List<Map<String, dynamic>> items,

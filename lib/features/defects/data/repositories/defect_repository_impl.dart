@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 
@@ -344,6 +346,173 @@ class DefectRepositoryImpl implements DefectRepository {
         if (raw is List) return raw.whereType<Map<String, dynamic>>().toList();
         return const [];
       });
+
+  @override
+  Future<Result<List<DefectComment>>> listComments(
+    String defectId, {
+    bool ownerView = false,
+  }) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        '/v1/defects/$defectId/comments',
+      );
+      final raw = res.data?['data'] as List<dynamic>? ?? const [];
+      var list = raw
+          .whereType<Map<String, dynamic>>()
+          .map(DefectComment.fromJson)
+          .toList();
+      if (ownerView) {
+        list = list.where((c) => !c.internal).toList();
+      }
+      final db = _dbProvider?.call();
+      if (db != null && list.isNotEmpty) {
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
+        await db.transaction(() async {
+          for (final c in list) {
+            await db.into(db.localDefectComments).insertOnConflictUpdate(
+                  LocalDefectCommentsCompanion.insert(
+                    id: c.id,
+                    organizationId: '',
+                    projectId: '',
+                    defectId: c.defectId.isEmpty ? defectId : c.defectId,
+                    authorId: Value(c.authorId),
+                    authorName: c.authorName,
+                    body: c.body,
+                    mentionsJson: Value(jsonEncode(c.mentions)),
+                    internal: Value(c.internal),
+                    createdAtIso: c.createdAt ??
+                        DateTime.now().toUtc().toIso8601String(),
+                    syncStatus: const Value('synced'),
+                    updatedAtLocal: nowMs,
+                  ),
+                );
+          }
+        });
+      }
+      return Ok(list);
+    } on DioException catch (e) {
+      final db = _dbProvider?.call();
+      if (db != null) {
+        final rows = await (db.select(db.localDefectComments)
+              ..where((t) => t.defectId.equals(defectId))
+              ..orderBy([(t) => OrderingTerm.asc(t.createdAtIso)]))
+            .get();
+        var list = rows
+            .map(
+              (r) => DefectComment(
+                id: r.id,
+                defectId: r.defectId,
+                authorId: r.authorId,
+                authorName: r.authorName,
+                body: r.body,
+                mentions: (jsonDecode(r.mentionsJson) as List<dynamic>)
+                    .map((e) => e.toString())
+                    .toList(),
+                internal: r.internal,
+                createdAt: r.createdAtIso,
+                syncStatus: r.syncStatus,
+              ),
+            )
+            .toList();
+        if (ownerView) {
+          list = list.where((c) => !c.internal).toList();
+        }
+        return Ok(list);
+      }
+      return Err(ErrorMapper.fromDio(e));
+    } catch (e) {
+      return Err(ServerFailure(null, code: e.runtimeType.toString()));
+    }
+  }
+
+  @override
+  Future<Result<DefectComment>> addComment({
+    required String id,
+    required String organizationId,
+    required String projectId,
+    required String defectId,
+    required String authorName,
+    required String body,
+    List<String> mentions = const [],
+    bool internal = false,
+    bool queueIfOffline = true,
+  }) async {
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+    final trimmed = body.trim();
+    final payload = {
+      'id': id,
+      'defect_id': defectId,
+      'body': trimmed,
+      'mentions': mentions,
+      'internal': internal,
+    };
+
+    final db = _dbProvider?.call();
+    if (queueIfOffline && db != null) {
+      await db.transaction(() async {
+        await db.into(db.localDefectComments).insertOnConflictUpdate(
+              LocalDefectCommentsCompanion.insert(
+                id: id,
+                organizationId: organizationId,
+                projectId: projectId,
+                defectId: defectId,
+                authorName: authorName,
+                body: trimmed,
+                mentionsJson: Value(jsonEncode(mentions)),
+                internal: Value(internal),
+                createdAtIso: nowIso,
+                syncStatus: const Value('pending'),
+                updatedAtLocal: DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
+        await OutboxDao(db).enqueue(
+          id: IdGen.v7(),
+          entityType: 'defect',
+          entityId: defectId,
+          opType: 'comment',
+          payload: payload,
+        );
+      });
+      _onLocalWrite?.call();
+      return Ok(
+        DefectComment(
+          id: id,
+          defectId: defectId,
+          authorName: authorName,
+          body: trimmed,
+          mentions: mentions,
+          internal: internal,
+          createdAt: nowIso,
+          syncStatus: 'pending',
+        ),
+      );
+    }
+
+    return _guard(() async {
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/v1/defects/$defectId/comments',
+        data: {
+          'id': id,
+          'body': trimmed,
+          'mentions': mentions,
+          'internal': internal,
+        },
+        options: _idempotent(),
+      );
+      return DefectComment.fromJson(
+        (res.data?['data'] as Map<String, dynamic>?) ??
+            {
+              'id': id,
+              'defect_id': defectId,
+              'author_name': authorName,
+              'body': trimmed,
+              'mentions': mentions,
+              'internal': internal,
+              'created_at': nowIso,
+            },
+      );
+    });
+  }
 
   Future<void> _cacheDefects(List<Defect> list) async {
     final db = _dbProvider?.call();

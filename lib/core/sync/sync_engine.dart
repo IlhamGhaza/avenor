@@ -38,10 +38,15 @@ abstract interface class SyncTransport {
 
 /// Default [Dio]-backed [SyncTransport].
 class DioSyncTransport implements SyncTransport {
-  DioSyncTransport(this._dio, {this.applier});
+  DioSyncTransport(
+    this._dio, {
+    this.applier,
+    this.onUploadProgress,
+  });
 
   final Dio _dio;
   final SyncApplier? applier;
+  final void Function(String entityId, double progress)? onUploadProgress;
 
   @override
   Future<void> pushOperation(SyncOperation op) async {
@@ -64,6 +69,20 @@ class DioSyncTransport implements SyncTransport {
       case ('defect', 'transition'):
         await _dio.post<dynamic>(
           '/v1/defects/${op.entityId}/transitions',
+          data: payload,
+          options: Options(headers: headers),
+        );
+      case ('defect', 'comment'):
+        final defectId = payload['defect_id'] as String? ?? op.entityId;
+        final body = Map<String, dynamic>.from(payload)..remove('defect_id');
+        await _dio.post<dynamic>(
+          '/v1/defects/$defectId/comments',
+          data: body,
+          options: Options(headers: headers),
+        );
+      case ('defect', 'marker'):
+        await _dio.put<dynamic>(
+          '/v1/defects/${op.entityId}/marker',
           data: payload,
           options: Options(headers: headers),
         );
@@ -94,6 +113,36 @@ class DioSyncTransport implements SyncTransport {
         await _dio.post<dynamic>(
           '/v1/evidence',
           data: form,
+          options: Options(headers: headers),
+          onSendProgress: (sent, total) {
+            if (total > 0) {
+              onUploadProgress?.call(op.entityId, sent / total);
+            }
+          },
+        );
+        onUploadProgress?.call(op.entityId, 1.0);
+      case ('evidence', 'upload_original'):
+        final filePath = payload['file_path'] as String;
+        final metadata = jsonEncode(payload['metadata']);
+        final form = FormData.fromMap({
+          'file': await MultipartFile.fromFile(filePath),
+          'metadata': metadata,
+        });
+        await _dio.post<dynamic>(
+          '/v1/evidence/${op.entityId}/original',
+          data: form,
+          options: Options(headers: headers),
+          onSendProgress: (sent, total) {
+            if (total > 0) {
+              onUploadProgress?.call(op.entityId, sent / total);
+            }
+          },
+        );
+        onUploadProgress?.call(op.entityId, 1.0);
+      case ('evidence', 'annotations'):
+        await _dio.put<dynamic>(
+          '/v1/evidence/${op.entityId}/annotations',
+          data: payload,
           options: Options(headers: headers),
         );
       case ('evidence', 'void'):
@@ -217,8 +266,14 @@ class SyncEngine {
               retryAfterSeconds: 60,
             );
             return false;
-          case ConflictFailure(:final code):
-            await _outbox.markConflict(op.id, code, 'Conflict detected');
+          case ConflictFailure(:final code, :final serverSnapshot):
+            await _outbox.markConflict(
+              op.id,
+              code,
+              'Conflict detected',
+              serverSnapshotJson:
+                  serverSnapshot != null ? jsonEncode(serverSnapshot) : null,
+            );
           case NetworkFailure():
             await _outbox.scheduleRetry(
               op.id,

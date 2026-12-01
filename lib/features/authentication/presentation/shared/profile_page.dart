@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/l10n/failure_messages.dart';
+import '../../../../core/security/biometric_lock_service.dart';
 import '../../../../design_system/components/k_button.dart';
 import '../../../../design_system/components/k_effect_listener.dart';
 import '../../../../design_system/components/k_section.dart';
@@ -103,6 +104,31 @@ class ProfilePage extends GetView<ProfileController> {
                 ),
               ],
             ),
+            if (Get.isRegistered<BiometricLockService>()) ...[
+              const SizedBox(height: KSpacing.s16),
+              KSection(
+                title: localeCode == 'id' ? 'Keamanan perangkat' : 'Device security',
+                children: [
+                  Obx(() {
+                    final bio = Get.find<BiometricLockService>();
+                    return SwitchListTile(
+                      title: Text(
+                        localeCode == 'id'
+                            ? 'Kunci biometrik'
+                            : 'Biometric unlock',
+                      ),
+                      subtitle: Text(
+                        localeCode == 'id'
+                            ? 'Kunci aplikasi setelah 5 menit di latar belakang'
+                            : 'Lock app after 5 minutes in background',
+                      ),
+                      value: bio.isEnabled.value,
+                      onChanged: (v) => bio.setEnabled(v),
+                    );
+                  }),
+                ],
+              ),
+            ],
           ],
         ),
       ),

@@ -30,6 +30,10 @@ part 'app_database.g.dart';
     LocalChecklistResponses,
     LocalDefects,
     LocalEvidence,
+    CachedFloorPlans,
+    LocalDefectMarkers,
+    LocalDefectComments,
+    CachedNotifications,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -75,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +98,29 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(localChecklistResponses);
             await m.createTable(localDefects);
             await m.createTable(localEvidence);
+          }
+          if (from < 3) {
+            await m.addColumn(
+              syncOperations,
+              syncOperations.serverSnapshotJson,
+            );
+            await m.addColumn(fileBlobs, fileBlobs.uploadSha256);
+            await m.addColumn(fileBlobs, fileBlobs.preserveOriginal);
+            await m.addColumn(
+              localInspections,
+              localInspections.parentInspectionId,
+            );
+            await m.addColumn(localEvidence, localEvidence.serverReceivedAt);
+            await m.addColumn(localEvidence, localEvidence.gpsLat);
+            await m.addColumn(localEvidence, localEvidence.gpsLng);
+            await m.addColumn(localEvidence, localEvidence.gpsAccuracyMeters);
+            await m.addColumn(localEvidence, localEvidence.deviceModel);
+            await m.addColumn(localEvidence, localEvidence.annotationsJson);
+            await m.addColumn(localEvidence, localEvidence.annotationsVersion);
+            await m.createTable(cachedFloorPlans);
+            await m.createTable(localDefectMarkers);
+            await m.createTable(localDefectComments);
+            await m.createTable(cachedNotifications);
           }
         },
         beforeOpen: (details) async {

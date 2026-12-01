@@ -265,6 +265,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong on our end. Try again. (Ref {ref})'**
   String errServerWithRef(String ref);
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inboxTitle;
+
+  /// No description provided for @resolveConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve conflict'**
+  String get resolveConflictTitle;
+
+  /// No description provided for @prepareOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare for offline'**
+  String get prepareOfflineTitle;
+
+  /// No description provided for @floorPlansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plans'**
+  String get floorPlansTitle;
+
+  /// No description provided for @scanUnitQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan unit QR'**
+  String get scanUnitQrTitle;
+
+  /// No description provided for @biometricUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock'**
+  String get biometricUnlockTitle;
+
+  /// No description provided for @deviceReportedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Device-reported'**
+  String get deviceReportedLabel;
 }
 
 class _AppLocalizationsDelegate

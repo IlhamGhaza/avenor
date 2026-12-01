@@ -20,15 +20,26 @@ import '../../features/defects/domain/repositories/defect_repository.dart';
 import '../../features/defects/presentation/field/field_defects_verify_pages.dart';
 import '../../features/evidence/data/repositories/evidence_repository_impl.dart';
 import '../../features/evidence/domain/repositories/evidence_repository.dart';
+import '../../features/evidence/presentation/field/evidence_viewer_annotate_page.dart';
+import '../../features/evidence/presentation/field/field_camera_page.dart';
+import '../../features/floor_plans/data/repositories/floor_plan_repository_impl.dart';
+import '../../features/floor_plans/domain/entities/floor_plan_models.dart';
+import '../../features/floor_plans/domain/repositories/floor_plan_repository.dart';
+import '../../features/floor_plans/presentation/field/field_floor_plan_page.dart';
 import '../../features/inspections/data/repositories/inspection_repository_impl.dart';
 import '../../features/inspections/domain/repositories/inspection_repository.dart';
 import '../../features/inspections/presentation/field/field_inspection_flow_pages.dart';
 import '../../features/inspections/presentation/field/field_today_units_pages.dart';
+import '../../features/notifications/data/repositories/notification_repository_impl.dart';
+import '../../features/notifications/domain/repositories/notification_repository.dart';
+import '../../features/notifications/presentation/shared/inbox_page.dart';
 import '../../features/projects/data/datasources/project_remote_data_source.dart';
 import '../../features/projects/data/repositories/project_repository_impl.dart';
 import '../../features/projects/domain/repositories/project_repository.dart';
 import '../../features/projects/presentation/field/field_owner_pages.dart';
+import '../../features/projects/presentation/field/field_qr_scan_page.dart';
 import '../../features/repairs/presentation/field/field_repairs_pages.dart';
+import '../../features/sync_center/presentation/field/conflict_resolution_page.dart';
 import '../../features/sync_center/presentation/field/sync_center_page.dart';
 import '../../features/templates/data/repositories/template_repository_impl.dart';
 import '../../features/templates/domain/repositories/template_repository.dart';
@@ -79,6 +90,25 @@ void _ensureFieldRepos() {
         dio,
         dbProvider: () => dbMgr.isOpen ? dbMgr.db : null,
         onLocalWrite: sync.nudge,
+      ),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<FloorPlanRepository>()) {
+    Get.lazyPut<FloorPlanRepository>(
+      () => FloorPlanRepositoryImpl(
+        dio,
+        dbProvider: () => dbMgr.isOpen ? dbMgr.db : null,
+        onLocalWrite: sync.nudge,
+      ),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<NotificationRepository>()) {
+    Get.lazyPut<NotificationRepository>(
+      () => NotificationRepositoryImpl(
+        dio,
+        dbProvider: () => dbMgr.isOpen ? dbMgr.db : null,
       ),
       fenix: true,
     );
@@ -144,6 +174,7 @@ abstract final class FieldPages {
         contractorTasksBuilder: (_) => const FieldRepairTasksView(),
         ownerMyUnitBuilder: (_) => const FieldOwnerMyUnitView(),
         ownerDefectsBuilder: (_) => const FieldOwnerDefectsView(),
+        inboxBuilder: (_) => const InboxView(),
       ),
       binding: BindingsBuilder(() {
         _ensureFieldRepos();
@@ -159,6 +190,13 @@ abstract final class FieldPages {
             Get.find(),
             Get.find(),
             Get.find(),
+            Get.find(),
+          ),
+        );
+        Get.lazyPut(
+          () => InboxController(
+            Get.find(),
+            Get.find<SessionService>(),
             Get.find(),
           ),
         );
@@ -316,10 +354,72 @@ abstract final class FieldPages {
       middlewares: [AuthMiddleware(), PermissionMiddleware('repair.update')],
     ),
     GetPage<void>(
+      name: FieldRoutes.evidenceCapture,
+      page: () => const FieldCameraPage(),
+      binding: FieldCameraBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: FieldRoutes.evidenceViewer,
+      page: () => const EvidenceViewerAnnotatePage(),
+      binding: BindingsBuilder(() {
+        _ensureFieldRepos();
+        Get.lazyPut(
+          () => EvidenceViewerController(
+            Get.find(),
+            Get.parameters['id']!,
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: FieldRoutes.floorPlan,
+      page: () => const FieldFloorPlanPage(),
+      binding: BindingsBuilder(() {
+        _ensureFieldRepos();
+        final args = Get.arguments as Map<String, dynamic>?;
+        Get.lazyPut(
+          () => FieldFloorPlanController(
+            Get.find(),
+            planId: Get.parameters['planId']!,
+            plan: args?['plan'] as FloorPlanItem?,
+            placePinMode: (args?['placePinMode'] as bool?) ?? false,
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: FieldRoutes.qrScan,
+      page: () => const FieldQrScanPage(),
+      binding: BindingsBuilder(() {
+        _ensureFieldRepos();
+        Get.lazyPut(() => FieldQrScanController(Get.find()));
+      }),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
       name: FieldRoutes.syncCenter,
       page: () => const SyncCenterPage(),
       binding: BindingsBuilder(() {
-        Get.lazyPut(() => SyncCenterController(Get.find(), Get.find()));
+        Get.lazyPut(
+          () => SyncCenterController(Get.find(), Get.find(), Get.find()),
+        );
+      }),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: FieldRoutes.syncConflict,
+      page: () => const ConflictResolutionPage(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(
+          () => ConflictResolutionController(
+            Get.find(),
+            Get.find(),
+            Get.parameters['opId']!,
+          ),
+        );
       }),
       middlewares: [AuthMiddleware()],
     ),

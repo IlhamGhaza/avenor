@@ -212,6 +212,16 @@ class ProjectRepositoryImpl implements ProjectRepository {
   Future<Result<AnalyticsOverview>> getAnalyticsOverview(String projectId) =>
       _guard(() => _remote.getAnalyticsOverview(projectId));
 
+  @override
+  Future<Result<({String qrToken, String? imageUrl})>> getUnitQr(
+    String unitId,
+  ) =>
+      _guard(() => _remote.getUnitQr(unitId));
+
+  @override
+  Future<Result<PropertyUnit>> getUnitByQr(String qrToken) =>
+      _guard(() => _remote.getUnitByQr(qrToken));
+
   Future<Result<T>> _guard<T>(Future<T> Function() fn) async {
     try {
       return Ok(await fn());

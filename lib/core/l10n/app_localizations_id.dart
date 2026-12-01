@@ -100,4 +100,25 @@ class AppLocalizationsId extends AppLocalizations {
   String errServerWithRef(String ref) {
     return 'Terjadi kendala pada server. Coba lagi. (Ref $ref)';
   }
+
+  @override
+  String get inboxTitle => 'Kotak masuk';
+
+  @override
+  String get resolveConflictTitle => 'Selesaikan konflik';
+
+  @override
+  String get prepareOfflineTitle => 'Siapkan mode offline';
+
+  @override
+  String get floorPlansTitle => 'Denah lantai';
+
+  @override
+  String get scanUnitQrTitle => 'Pindai QR unit';
+
+  @override
+  String get biometricUnlockTitle => 'Kunci biometrik';
+
+  @override
+  String get deviceReportedLabel => 'Dilaporkan perangkat';
 }

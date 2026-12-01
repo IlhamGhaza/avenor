@@ -33,6 +33,7 @@ import '../../../inspections/domain/repositories/inspection_repository.dart';
 import '../../domain/entities/defect_models.dart';
 import '../../domain/repositories/defect_repository.dart';
 import '../../domain/state_machine/defect_state_machine.dart';
+import '../shared/defect_comments_section.dart';
 
 class FieldReportDefectController extends GetxController {
   FieldReportDefectController(
@@ -205,6 +206,7 @@ class FieldDefectDetailController extends GetxController {
   final state = Rx<ViewState<Defect>>(const Loading());
   final evidence = <EvidenceItem>[].obs;
   final events = <DefectEvent>[].obs;
+  final comments = <DefectComment>[].obs;
   final isSubmitting = false.obs;
   final effects = UiEffectBus();
 
@@ -220,10 +222,40 @@ class FieldDefectDetailController extends GetxController {
     final res = await _defects.getDefect(defectId);
     final evRes = await _defects.getEvents(defectId);
     if (evRes case Ok(:final value)) events.assignAll(value);
+    final cRes = await _defects.listComments(defectId);
+    if (cRes case Ok(:final value)) comments.assignAll(value);
     state.value = switch (res) {
       Ok(:final value) => Success(value),
       Err(:final failure) => Failure(failure),
     };
+  }
+
+  Future<void> postComment(
+    String body,
+    List<String> mentions,
+    bool internal,
+  ) async {
+    final d = switch (state.value) {
+      Success(:final data) => data,
+      _ => null,
+    };
+    if (d == null) return;
+    final session = Get.find<SessionService>();
+    final res = await _defects.addComment(
+      id: IdGen.v7(),
+      organizationId: session.activeOrgId.value ?? '',
+      projectId: d.projectId,
+      defectId: defectId,
+      authorName: session.me.value?.user.name ?? 'Inspector',
+      body: body,
+      mentions: mentions,
+      internal: internal,
+      queueIfOffline: true,
+    );
+    if (res case Ok(:final value)) {
+      comments.add(value);
+      effects.emit(const ShowMessage(MessageKey.savedOnPhone));
+    }
   }
 
   List<DefectAction> allowedActions(Defect d) =>
@@ -344,6 +376,37 @@ class FieldDefectDetailPage extends GetView<FieldDefectDetailController> {
                       ],
                     ),
                   ],
+                  if (controller.evidence.isNotEmpty) ...[
+                    const SizedBox(height: KSpacing.s16),
+                    KSection(
+                      title: 'Evidence (${controller.evidence.length})',
+                      children: [
+                        for (final ev in controller.evidence)
+                          KListRow(
+                            title: '${ev.kind} photo',
+                            supporting: ev.hasGps
+                                ? 'GPS device-reported · ${ev.syncStatus}'
+                                : ev.syncStatus,
+                            leading: Icon(
+                              LucideIcons.image,
+                              color: colors.structural,
+                            ),
+                            trailing: Icon(
+                              LucideIcons.chevronRight,
+                              color: colors.textSecondary,
+                            ),
+                            onTap: () =>
+                                Get.toNamed<void>('/field/evidence/${ev.id}'),
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: KSpacing.s16),
+                  DefectCommentsSection(
+                    comments: controller.comments.toList(),
+                    allowInternalToggle: true,
+                    onSubmit: controller.postComment,
+                  ),
                   if (controller.events.isNotEmpty) ...[
                     const SizedBox(height: KSpacing.s16),
                     KSection(

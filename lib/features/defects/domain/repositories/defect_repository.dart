@@ -55,4 +55,21 @@ abstract interface class DefectRepository {
     String? technicianUserId,
     String? deadline,
   });
+
+  Future<Result<List<DefectComment>>> listComments(
+    String defectId, {
+    bool ownerView = false,
+  });
+
+  Future<Result<DefectComment>> addComment({
+    required String id,
+    required String organizationId,
+    required String projectId,
+    required String defectId,
+    required String authorName,
+    required String body,
+    List<String> mentions = const [],
+    bool internal = false,
+    bool queueIfOffline = true,
+  });
 }

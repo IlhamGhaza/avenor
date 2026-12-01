@@ -21,5 +21,8 @@ abstract final class AdminRoutes {
   static const members = '/admin/members';
   static const contractors = '/admin/contractors';
   static const projectSettings = '/admin/settings/project/:id';
+  static const floorPlans = '/admin/floor-plans/:projectId';
+  static const unitQr = '/admin/units/:unitId/qr';
+  static const inbox = '/admin/inbox';
   static const more = '/admin/more';
 }

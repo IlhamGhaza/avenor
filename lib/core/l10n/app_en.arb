@@ -34,5 +34,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "inboxTitle": "Inbox",
+  "resolveConflictTitle": "Resolve conflict",
+  "prepareOfflineTitle": "Prepare for offline",
+  "floorPlansTitle": "Floor plans",
+  "scanUnitQrTitle": "Scan unit QR",
+  "biometricUnlockTitle": "Biometric unlock",
+  "deviceReportedLabel": "Device-reported"
 }

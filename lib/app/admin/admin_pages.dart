@@ -1,7 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/security/permission_service.dart';
+import '../../core/security/session_service.dart';
 import '../../features/authentication/presentation/shared/accept_invitation_page.dart';
 import '../../features/authentication/presentation/shared/auth_bindings.dart';
 import '../../features/authentication/presentation/shared/choose_organization_page.dart';
@@ -15,12 +17,18 @@ import '../../features/authentication/presentation/shared/wrong_app_page.dart';
 import '../../features/defects/data/repositories/defect_repository_impl.dart';
 import '../../features/defects/domain/repositories/defect_repository.dart';
 import '../../features/defects/presentation/admin/admin_defects_page.dart';
+import '../../features/floor_plans/data/repositories/floor_plan_repository_impl.dart';
+import '../../features/floor_plans/domain/repositories/floor_plan_repository.dart';
+import '../../features/floor_plans/presentation/admin/admin_floor_plans_page.dart';
 import '../../features/inspections/data/repositories/inspection_repository_impl.dart';
 import '../../features/inspections/domain/repositories/inspection_repository.dart';
 import '../../features/inspections/presentation/admin/admin_work_page.dart';
 import '../../features/members/data/repositories/member_repository_impl.dart';
 import '../../features/members/domain/repositories/member_repository.dart';
 import '../../features/members/presentation/admin/admin_members_page.dart';
+import '../../features/notifications/data/repositories/notification_repository_impl.dart';
+import '../../features/notifications/domain/repositories/notification_repository.dart';
+import '../../features/notifications/presentation/shared/inbox_page.dart';
 import '../../features/projects/data/datasources/project_remote_data_source.dart';
 import '../../features/projects/data/repositories/project_repository_impl.dart';
 import '../../features/projects/domain/repositories/project_repository.dart';
@@ -28,6 +36,7 @@ import '../../features/projects/presentation/admin/admin_overview_view.dart';
 import '../../features/projects/presentation/admin/admin_projects_controllers.dart';
 import '../../features/projects/presentation/admin/admin_projects_views.dart';
 import '../../features/projects/presentation/admin/admin_unit_detail_page.dart';
+import '../../features/projects/presentation/admin/admin_unit_qr_page.dart';
 import '../../features/templates/data/repositories/template_repository_impl.dart';
 import '../../features/templates/domain/repositories/template_repository.dart';
 import '../../features/templates/presentation/admin/admin_templates_page.dart';
@@ -65,6 +74,18 @@ void _ensureAdminRepos() {
   if (!Get.isRegistered<DefectRepository>()) {
     Get.lazyPut<DefectRepository>(
       () => DefectRepositoryImpl(dio),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<FloorPlanRepository>()) {
+    Get.lazyPut<FloorPlanRepository>(
+      () => FloorPlanRepositoryImpl(dio),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<NotificationRepository>()) {
+    Get.lazyPut<NotificationRepository>(
+      () => NotificationRepositoryImpl(dio),
       fenix: true,
     );
   }
@@ -305,6 +326,49 @@ abstract final class AdminPages {
         );
       }),
       middlewares: [AuthMiddleware(), PermissionMiddleware('defect.view')],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.unitQr,
+      page: () => const AdminUnitQrPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => AdminUnitQrController(Get.find(), Get.parameters['unitId']!),
+        );
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('property.manage')],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.floorPlans,
+      page: () => const AdminFloorPlansPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => AdminFloorPlansController(
+            Get.find(),
+            Get.parameters['projectId']!,
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('project.view')],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.inbox,
+      page: () => Scaffold(
+        appBar: AppBar(title: const Text('Inbox')),
+        body: const InboxView(),
+      ),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => InboxController(
+            Get.find(),
+            Get.find<SessionService>(),
+            Get.find(),
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware()],
     ),
   ];
 }

@@ -84,4 +84,7 @@ abstract interface class ProjectRepository {
   );
 
   Future<Result<AnalyticsOverview>> getAnalyticsOverview(String projectId);
+
+  Future<Result<({String qrToken, String? imageUrl})>> getUnitQr(String unitId);
+  Future<Result<PropertyUnit>> getUnitByQr(String qrToken);
 }

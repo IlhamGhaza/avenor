@@ -147,6 +147,17 @@ class $SyncOperationsTable extends SyncOperations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _serverSnapshotJsonMeta =
+      const VerificationMeta('serverSnapshotJson');
+  @override
+  late final GeneratedColumn<String> serverSnapshotJson =
+      GeneratedColumn<String>(
+        'server_snapshot_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -173,6 +184,7 @@ class $SyncOperationsTable extends SyncOperations
     leaseUntil,
     lastErrorCode,
     lastErrorMessage,
+    serverSnapshotJson,
     createdAt,
   ];
   @override
@@ -288,6 +300,15 @@ class $SyncOperationsTable extends SyncOperations
         ),
       );
     }
+    if (data.containsKey('server_snapshot_json')) {
+      context.handle(
+        _serverSnapshotJsonMeta,
+        serverSnapshotJson.isAcceptableOrUnknown(
+          data['server_snapshot_json']!,
+          _serverSnapshotJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -357,6 +378,10 @@ class $SyncOperationsTable extends SyncOperations
         DriftSqlType.string,
         data['${effectivePrefix}last_error_message'],
       ),
+      serverSnapshotJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_snapshot_json'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -384,6 +409,7 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
   final int? leaseUntil;
   final String? lastErrorCode;
   final String? lastErrorMessage;
+  final String? serverSnapshotJson;
   final int createdAt;
   const SyncOperation({
     required this.id,
@@ -399,6 +425,7 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
     this.leaseUntil,
     this.lastErrorCode,
     this.lastErrorMessage,
+    this.serverSnapshotJson,
     required this.createdAt,
   });
   @override
@@ -426,6 +453,9 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
     }
     if (!nullToAbsent || lastErrorMessage != null) {
       map['last_error_message'] = Variable<String>(lastErrorMessage);
+    }
+    if (!nullToAbsent || serverSnapshotJson != null) {
+      map['server_snapshot_json'] = Variable<String>(serverSnapshotJson);
     }
     map['created_at'] = Variable<int>(createdAt);
     return map;
@@ -456,6 +486,9 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
       lastErrorMessage: lastErrorMessage == null && nullToAbsent
           ? const Value.absent()
           : Value(lastErrorMessage),
+      serverSnapshotJson: serverSnapshotJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSnapshotJson),
       createdAt: Value(createdAt),
     );
   }
@@ -479,6 +512,9 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
       leaseUntil: serializer.fromJson<int?>(json['leaseUntil']),
       lastErrorCode: serializer.fromJson<String?>(json['lastErrorCode']),
       lastErrorMessage: serializer.fromJson<String?>(json['lastErrorMessage']),
+      serverSnapshotJson: serializer.fromJson<String?>(
+        json['serverSnapshotJson'],
+      ),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
   }
@@ -499,6 +535,7 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
       'leaseUntil': serializer.toJson<int?>(leaseUntil),
       'lastErrorCode': serializer.toJson<String?>(lastErrorCode),
       'lastErrorMessage': serializer.toJson<String?>(lastErrorMessage),
+      'serverSnapshotJson': serializer.toJson<String?>(serverSnapshotJson),
       'createdAt': serializer.toJson<int>(createdAt),
     };
   }
@@ -517,6 +554,7 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
     Value<int?> leaseUntil = const Value.absent(),
     Value<String?> lastErrorCode = const Value.absent(),
     Value<String?> lastErrorMessage = const Value.absent(),
+    Value<String?> serverSnapshotJson = const Value.absent(),
     int? createdAt,
   }) => SyncOperation(
     id: id ?? this.id,
@@ -536,6 +574,9 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
     lastErrorMessage: lastErrorMessage.present
         ? lastErrorMessage.value
         : this.lastErrorMessage,
+    serverSnapshotJson: serverSnapshotJson.present
+        ? serverSnapshotJson.value
+        : this.serverSnapshotJson,
     createdAt: createdAt ?? this.createdAt,
   );
   SyncOperation copyWithCompanion(SyncOperationsCompanion data) {
@@ -565,6 +606,9 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
       lastErrorMessage: data.lastErrorMessage.present
           ? data.lastErrorMessage.value
           : this.lastErrorMessage,
+      serverSnapshotJson: data.serverSnapshotJson.present
+          ? data.serverSnapshotJson.value
+          : this.serverSnapshotJson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -585,6 +629,7 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
           ..write('leaseUntil: $leaseUntil, ')
           ..write('lastErrorCode: $lastErrorCode, ')
           ..write('lastErrorMessage: $lastErrorMessage, ')
+          ..write('serverSnapshotJson: $serverSnapshotJson, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -605,6 +650,7 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
     leaseUntil,
     lastErrorCode,
     lastErrorMessage,
+    serverSnapshotJson,
     createdAt,
   );
   @override
@@ -624,6 +670,7 @@ class SyncOperation extends DataClass implements Insertable<SyncOperation> {
           other.leaseUntil == this.leaseUntil &&
           other.lastErrorCode == this.lastErrorCode &&
           other.lastErrorMessage == this.lastErrorMessage &&
+          other.serverSnapshotJson == this.serverSnapshotJson &&
           other.createdAt == this.createdAt);
 }
 
@@ -641,6 +688,7 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
   final Value<int?> leaseUntil;
   final Value<String?> lastErrorCode;
   final Value<String?> lastErrorMessage;
+  final Value<String?> serverSnapshotJson;
   final Value<int> createdAt;
   final Value<int> rowid;
   const SyncOperationsCompanion({
@@ -657,6 +705,7 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
     this.leaseUntil = const Value.absent(),
     this.lastErrorCode = const Value.absent(),
     this.lastErrorMessage = const Value.absent(),
+    this.serverSnapshotJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -674,6 +723,7 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
     this.leaseUntil = const Value.absent(),
     this.lastErrorCode = const Value.absent(),
     this.lastErrorMessage = const Value.absent(),
+    this.serverSnapshotJson = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -698,6 +748,7 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
     Expression<int>? leaseUntil,
     Expression<String>? lastErrorCode,
     Expression<String>? lastErrorMessage,
+    Expression<String>? serverSnapshotJson,
     Expression<int>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -715,6 +766,8 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
       if (leaseUntil != null) 'lease_until': leaseUntil,
       if (lastErrorCode != null) 'last_error_code': lastErrorCode,
       if (lastErrorMessage != null) 'last_error_message': lastErrorMessage,
+      if (serverSnapshotJson != null)
+        'server_snapshot_json': serverSnapshotJson,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -734,6 +787,7 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
     Value<int?>? leaseUntil,
     Value<String?>? lastErrorCode,
     Value<String?>? lastErrorMessage,
+    Value<String?>? serverSnapshotJson,
     Value<int>? createdAt,
     Value<int>? rowid,
   }) {
@@ -751,6 +805,7 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
       leaseUntil: leaseUntil ?? this.leaseUntil,
       lastErrorCode: lastErrorCode ?? this.lastErrorCode,
       lastErrorMessage: lastErrorMessage ?? this.lastErrorMessage,
+      serverSnapshotJson: serverSnapshotJson ?? this.serverSnapshotJson,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -798,6 +853,9 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
     if (lastErrorMessage.present) {
       map['last_error_message'] = Variable<String>(lastErrorMessage.value);
     }
+    if (serverSnapshotJson.present) {
+      map['server_snapshot_json'] = Variable<String>(serverSnapshotJson.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -823,6 +881,7 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
           ..write('leaseUntil: $leaseUntil, ')
           ..write('lastErrorCode: $lastErrorCode, ')
           ..write('lastErrorMessage: $lastErrorMessage, ')
+          ..write('serverSnapshotJson: $serverSnapshotJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -876,6 +935,17 @@ class $FileBlobsTable extends FileBlobs
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _uploadSha256Meta = const VerificationMeta(
+    'uploadSha256',
+  );
+  @override
+  late final GeneratedColumn<String> uploadSha256 = GeneratedColumn<String>(
+    'upload_sha256',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
     'sizeBytes',
   );
@@ -897,6 +967,21 @@ class $FileBlobsTable extends FileBlobs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _preserveOriginalMeta = const VerificationMeta(
+    'preserveOriginal',
+  );
+  @override
+  late final GeneratedColumn<bool> preserveOriginal = GeneratedColumn<bool>(
+    'preserve_original',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("preserve_original" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
   );
   static const VerificationMeta _stateMeta = const VerificationMeta('state');
   @override
@@ -924,8 +1009,10 @@ class $FileBlobsTable extends FileBlobs
     originalPath,
     uploadPath,
     sha256,
+    uploadSha256,
     sizeBytes,
     mimeType,
+    preserveOriginal,
     state,
     cleanupAfter,
   ];
@@ -971,6 +1058,15 @@ class $FileBlobsTable extends FileBlobs
     } else if (isInserting) {
       context.missing(_sha256Meta);
     }
+    if (data.containsKey('upload_sha256')) {
+      context.handle(
+        _uploadSha256Meta,
+        uploadSha256.isAcceptableOrUnknown(
+          data['upload_sha256']!,
+          _uploadSha256Meta,
+        ),
+      );
+    }
     if (data.containsKey('size_bytes')) {
       context.handle(
         _sizeBytesMeta,
@@ -986,6 +1082,15 @@ class $FileBlobsTable extends FileBlobs
       );
     } else if (isInserting) {
       context.missing(_mimeTypeMeta);
+    }
+    if (data.containsKey('preserve_original')) {
+      context.handle(
+        _preserveOriginalMeta,
+        preserveOriginal.isAcceptableOrUnknown(
+          data['preserve_original']!,
+          _preserveOriginalMeta,
+        ),
+      );
     }
     if (data.containsKey('state')) {
       context.handle(
@@ -1029,6 +1134,10 @@ class $FileBlobsTable extends FileBlobs
         DriftSqlType.string,
         data['${effectivePrefix}sha256'],
       )!,
+      uploadSha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upload_sha256'],
+      ),
       sizeBytes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}size_bytes'],
@@ -1036,6 +1145,10 @@ class $FileBlobsTable extends FileBlobs
       mimeType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}mime_type'],
+      )!,
+      preserveOriginal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}preserve_original'],
       )!,
       state: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1059,8 +1172,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
   final String originalPath;
   final String? uploadPath;
   final String sha256;
+  final String? uploadSha256;
   final int sizeBytes;
   final String mimeType;
+  final bool preserveOriginal;
   final String state;
   final int? cleanupAfter;
   const FileBlob({
@@ -1068,8 +1183,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
     required this.originalPath,
     this.uploadPath,
     required this.sha256,
+    this.uploadSha256,
     required this.sizeBytes,
     required this.mimeType,
+    required this.preserveOriginal,
     required this.state,
     this.cleanupAfter,
   });
@@ -1082,8 +1199,12 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
       map['upload_path'] = Variable<String>(uploadPath);
     }
     map['sha256'] = Variable<String>(sha256);
+    if (!nullToAbsent || uploadSha256 != null) {
+      map['upload_sha256'] = Variable<String>(uploadSha256);
+    }
     map['size_bytes'] = Variable<int>(sizeBytes);
     map['mime_type'] = Variable<String>(mimeType);
+    map['preserve_original'] = Variable<bool>(preserveOriginal);
     map['state'] = Variable<String>(state);
     if (!nullToAbsent || cleanupAfter != null) {
       map['cleanup_after'] = Variable<int>(cleanupAfter);
@@ -1099,8 +1220,12 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
           ? const Value.absent()
           : Value(uploadPath),
       sha256: Value(sha256),
+      uploadSha256: uploadSha256 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uploadSha256),
       sizeBytes: Value(sizeBytes),
       mimeType: Value(mimeType),
+      preserveOriginal: Value(preserveOriginal),
       state: Value(state),
       cleanupAfter: cleanupAfter == null && nullToAbsent
           ? const Value.absent()
@@ -1118,8 +1243,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
       originalPath: serializer.fromJson<String>(json['originalPath']),
       uploadPath: serializer.fromJson<String?>(json['uploadPath']),
       sha256: serializer.fromJson<String>(json['sha256']),
+      uploadSha256: serializer.fromJson<String?>(json['uploadSha256']),
       sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
       mimeType: serializer.fromJson<String>(json['mimeType']),
+      preserveOriginal: serializer.fromJson<bool>(json['preserveOriginal']),
       state: serializer.fromJson<String>(json['state']),
       cleanupAfter: serializer.fromJson<int?>(json['cleanupAfter']),
     );
@@ -1132,8 +1259,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
       'originalPath': serializer.toJson<String>(originalPath),
       'uploadPath': serializer.toJson<String?>(uploadPath),
       'sha256': serializer.toJson<String>(sha256),
+      'uploadSha256': serializer.toJson<String?>(uploadSha256),
       'sizeBytes': serializer.toJson<int>(sizeBytes),
       'mimeType': serializer.toJson<String>(mimeType),
+      'preserveOriginal': serializer.toJson<bool>(preserveOriginal),
       'state': serializer.toJson<String>(state),
       'cleanupAfter': serializer.toJson<int?>(cleanupAfter),
     };
@@ -1144,8 +1273,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
     String? originalPath,
     Value<String?> uploadPath = const Value.absent(),
     String? sha256,
+    Value<String?> uploadSha256 = const Value.absent(),
     int? sizeBytes,
     String? mimeType,
+    bool? preserveOriginal,
     String? state,
     Value<int?> cleanupAfter = const Value.absent(),
   }) => FileBlob(
@@ -1153,8 +1284,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
     originalPath: originalPath ?? this.originalPath,
     uploadPath: uploadPath.present ? uploadPath.value : this.uploadPath,
     sha256: sha256 ?? this.sha256,
+    uploadSha256: uploadSha256.present ? uploadSha256.value : this.uploadSha256,
     sizeBytes: sizeBytes ?? this.sizeBytes,
     mimeType: mimeType ?? this.mimeType,
+    preserveOriginal: preserveOriginal ?? this.preserveOriginal,
     state: state ?? this.state,
     cleanupAfter: cleanupAfter.present ? cleanupAfter.value : this.cleanupAfter,
   );
@@ -1168,8 +1301,14 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
           ? data.uploadPath.value
           : this.uploadPath,
       sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      uploadSha256: data.uploadSha256.present
+          ? data.uploadSha256.value
+          : this.uploadSha256,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      preserveOriginal: data.preserveOriginal.present
+          ? data.preserveOriginal.value
+          : this.preserveOriginal,
       state: data.state.present ? data.state.value : this.state,
       cleanupAfter: data.cleanupAfter.present
           ? data.cleanupAfter.value
@@ -1184,8 +1323,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
           ..write('originalPath: $originalPath, ')
           ..write('uploadPath: $uploadPath, ')
           ..write('sha256: $sha256, ')
+          ..write('uploadSha256: $uploadSha256, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('mimeType: $mimeType, ')
+          ..write('preserveOriginal: $preserveOriginal, ')
           ..write('state: $state, ')
           ..write('cleanupAfter: $cleanupAfter')
           ..write(')'))
@@ -1198,8 +1339,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
     originalPath,
     uploadPath,
     sha256,
+    uploadSha256,
     sizeBytes,
     mimeType,
+    preserveOriginal,
     state,
     cleanupAfter,
   );
@@ -1211,8 +1354,10 @@ class FileBlob extends DataClass implements Insertable<FileBlob> {
           other.originalPath == this.originalPath &&
           other.uploadPath == this.uploadPath &&
           other.sha256 == this.sha256 &&
+          other.uploadSha256 == this.uploadSha256 &&
           other.sizeBytes == this.sizeBytes &&
           other.mimeType == this.mimeType &&
+          other.preserveOriginal == this.preserveOriginal &&
           other.state == this.state &&
           other.cleanupAfter == this.cleanupAfter);
 }
@@ -1222,8 +1367,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
   final Value<String> originalPath;
   final Value<String?> uploadPath;
   final Value<String> sha256;
+  final Value<String?> uploadSha256;
   final Value<int> sizeBytes;
   final Value<String> mimeType;
+  final Value<bool> preserveOriginal;
   final Value<String> state;
   final Value<int?> cleanupAfter;
   final Value<int> rowid;
@@ -1232,8 +1379,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
     this.originalPath = const Value.absent(),
     this.uploadPath = const Value.absent(),
     this.sha256 = const Value.absent(),
+    this.uploadSha256 = const Value.absent(),
     this.sizeBytes = const Value.absent(),
     this.mimeType = const Value.absent(),
+    this.preserveOriginal = const Value.absent(),
     this.state = const Value.absent(),
     this.cleanupAfter = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1243,8 +1392,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
     required String originalPath,
     this.uploadPath = const Value.absent(),
     required String sha256,
+    this.uploadSha256 = const Value.absent(),
     required int sizeBytes,
     required String mimeType,
+    this.preserveOriginal = const Value.absent(),
     required String state,
     this.cleanupAfter = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1259,8 +1410,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
     Expression<String>? originalPath,
     Expression<String>? uploadPath,
     Expression<String>? sha256,
+    Expression<String>? uploadSha256,
     Expression<int>? sizeBytes,
     Expression<String>? mimeType,
+    Expression<bool>? preserveOriginal,
     Expression<String>? state,
     Expression<int>? cleanupAfter,
     Expression<int>? rowid,
@@ -1270,8 +1423,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
       if (originalPath != null) 'original_path': originalPath,
       if (uploadPath != null) 'upload_path': uploadPath,
       if (sha256 != null) 'sha256': sha256,
+      if (uploadSha256 != null) 'upload_sha256': uploadSha256,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
       if (mimeType != null) 'mime_type': mimeType,
+      if (preserveOriginal != null) 'preserve_original': preserveOriginal,
       if (state != null) 'state': state,
       if (cleanupAfter != null) 'cleanup_after': cleanupAfter,
       if (rowid != null) 'rowid': rowid,
@@ -1283,8 +1438,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
     Value<String>? originalPath,
     Value<String?>? uploadPath,
     Value<String>? sha256,
+    Value<String?>? uploadSha256,
     Value<int>? sizeBytes,
     Value<String>? mimeType,
+    Value<bool>? preserveOriginal,
     Value<String>? state,
     Value<int?>? cleanupAfter,
     Value<int>? rowid,
@@ -1294,8 +1451,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
       originalPath: originalPath ?? this.originalPath,
       uploadPath: uploadPath ?? this.uploadPath,
       sha256: sha256 ?? this.sha256,
+      uploadSha256: uploadSha256 ?? this.uploadSha256,
       sizeBytes: sizeBytes ?? this.sizeBytes,
       mimeType: mimeType ?? this.mimeType,
+      preserveOriginal: preserveOriginal ?? this.preserveOriginal,
       state: state ?? this.state,
       cleanupAfter: cleanupAfter ?? this.cleanupAfter,
       rowid: rowid ?? this.rowid,
@@ -1317,11 +1476,17 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
     if (sha256.present) {
       map['sha256'] = Variable<String>(sha256.value);
     }
+    if (uploadSha256.present) {
+      map['upload_sha256'] = Variable<String>(uploadSha256.value);
+    }
     if (sizeBytes.present) {
       map['size_bytes'] = Variable<int>(sizeBytes.value);
     }
     if (mimeType.present) {
       map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (preserveOriginal.present) {
+      map['preserve_original'] = Variable<bool>(preserveOriginal.value);
     }
     if (state.present) {
       map['state'] = Variable<String>(state.value);
@@ -1342,8 +1507,10 @@ class FileBlobsCompanion extends UpdateCompanion<FileBlob> {
           ..write('originalPath: $originalPath, ')
           ..write('uploadPath: $uploadPath, ')
           ..write('sha256: $sha256, ')
+          ..write('uploadSha256: $uploadSha256, ')
           ..write('sizeBytes: $sizeBytes, ')
           ..write('mimeType: $mimeType, ')
+          ..write('preserveOriginal: $preserveOriginal, ')
           ..write('state: $state, ')
           ..write('cleanupAfter: $cleanupAfter, ')
           ..write('rowid: $rowid')
@@ -5388,6 +5555,17 @@ class $LocalInspectionsTable extends LocalInspections
     requiredDuringInsert: false,
     defaultValue: const Constant('initial'),
   );
+  static const VerificationMeta _parentInspectionIdMeta =
+      const VerificationMeta('parentInspectionId');
+  @override
+  late final GeneratedColumn<String> parentInspectionId =
+      GeneratedColumn<String>(
+        'parent_inspection_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -5509,6 +5687,7 @@ class $LocalInspectionsTable extends LocalInspections
     templateVersionId,
     inspectorId,
     inspectionType,
+    parentInspectionId,
     status,
     scheduledFor,
     startedAt,
@@ -5611,6 +5790,15 @@ class $LocalInspectionsTable extends LocalInspections
         inspectionType.isAcceptableOrUnknown(
           data['inspection_type']!,
           _inspectionTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('parent_inspection_id')) {
+      context.handle(
+        _parentInspectionIdMeta,
+        parentInspectionId.isAcceptableOrUnknown(
+          data['parent_inspection_id']!,
+          _parentInspectionIdMeta,
         ),
       );
     }
@@ -5745,6 +5933,10 @@ class $LocalInspectionsTable extends LocalInspections
         DriftSqlType.string,
         data['${effectivePrefix}inspection_type'],
       )!,
+      parentInspectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_inspection_id'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -5805,6 +5997,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
   final String templateVersionId;
   final String? inspectorId;
   final String inspectionType;
+  final String? parentInspectionId;
   final String status;
   final String? scheduledFor;
   final String? startedAt;
@@ -5826,6 +6019,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
     required this.templateVersionId,
     this.inspectorId,
     required this.inspectionType,
+    this.parentInspectionId,
     required this.status,
     this.scheduledFor,
     this.startedAt,
@@ -5858,6 +6052,9 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
       map['inspector_id'] = Variable<String>(inspectorId);
     }
     map['inspection_type'] = Variable<String>(inspectionType);
+    if (!nullToAbsent || parentInspectionId != null) {
+      map['parent_inspection_id'] = Variable<String>(parentInspectionId);
+    }
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || scheduledFor != null) {
       map['scheduled_for'] = Variable<String>(scheduledFor);
@@ -5905,6 +6102,9 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
           ? const Value.absent()
           : Value(inspectorId),
       inspectionType: Value(inspectionType),
+      parentInspectionId: parentInspectionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentInspectionId),
       status: Value(status),
       scheduledFor: scheduledFor == null && nullToAbsent
           ? const Value.absent()
@@ -5948,6 +6148,9 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
       templateVersionId: serializer.fromJson<String>(json['templateVersionId']),
       inspectorId: serializer.fromJson<String?>(json['inspectorId']),
       inspectionType: serializer.fromJson<String>(json['inspectionType']),
+      parentInspectionId: serializer.fromJson<String?>(
+        json['parentInspectionId'],
+      ),
       status: serializer.fromJson<String>(json['status']),
       scheduledFor: serializer.fromJson<String?>(json['scheduledFor']),
       startedAt: serializer.fromJson<String?>(json['startedAt']),
@@ -5974,6 +6177,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
       'templateVersionId': serializer.toJson<String>(templateVersionId),
       'inspectorId': serializer.toJson<String?>(inspectorId),
       'inspectionType': serializer.toJson<String>(inspectionType),
+      'parentInspectionId': serializer.toJson<String?>(parentInspectionId),
       'status': serializer.toJson<String>(status),
       'scheduledFor': serializer.toJson<String?>(scheduledFor),
       'startedAt': serializer.toJson<String?>(startedAt),
@@ -5998,6 +6202,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
     String? templateVersionId,
     Value<String?> inspectorId = const Value.absent(),
     String? inspectionType,
+    Value<String?> parentInspectionId = const Value.absent(),
     String? status,
     Value<String?> scheduledFor = const Value.absent(),
     Value<String?> startedAt = const Value.absent(),
@@ -6019,6 +6224,9 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
     templateVersionId: templateVersionId ?? this.templateVersionId,
     inspectorId: inspectorId.present ? inspectorId.value : this.inspectorId,
     inspectionType: inspectionType ?? this.inspectionType,
+    parentInspectionId: parentInspectionId.present
+        ? parentInspectionId.value
+        : this.parentInspectionId,
     status: status ?? this.status,
     scheduledFor: scheduledFor.present ? scheduledFor.value : this.scheduledFor,
     startedAt: startedAt.present ? startedAt.value : this.startedAt,
@@ -6060,6 +6268,9 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
       inspectionType: data.inspectionType.present
           ? data.inspectionType.value
           : this.inspectionType,
+      parentInspectionId: data.parentInspectionId.present
+          ? data.parentInspectionId.value
+          : this.parentInspectionId,
       status: data.status.present ? data.status.value : this.status,
       scheduledFor: data.scheduledFor.present
           ? data.scheduledFor.value
@@ -6100,6 +6311,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
           ..write('templateVersionId: $templateVersionId, ')
           ..write('inspectorId: $inspectorId, ')
           ..write('inspectionType: $inspectionType, ')
+          ..write('parentInspectionId: $parentInspectionId, ')
           ..write('status: $status, ')
           ..write('scheduledFor: $scheduledFor, ')
           ..write('startedAt: $startedAt, ')
@@ -6115,7 +6327,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     organizationId,
     projectId,
@@ -6126,6 +6338,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
     templateVersionId,
     inspectorId,
     inspectionType,
+    parentInspectionId,
     status,
     scheduledFor,
     startedAt,
@@ -6136,7 +6349,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
     updatedAtLocal,
     updatedAtServer,
     deletedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6151,6 +6364,7 @@ class LocalInspection extends DataClass implements Insertable<LocalInspection> {
           other.templateVersionId == this.templateVersionId &&
           other.inspectorId == this.inspectorId &&
           other.inspectionType == this.inspectionType &&
+          other.parentInspectionId == this.parentInspectionId &&
           other.status == this.status &&
           other.scheduledFor == this.scheduledFor &&
           other.startedAt == this.startedAt &&
@@ -6174,6 +6388,7 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
   final Value<String> templateVersionId;
   final Value<String?> inspectorId;
   final Value<String> inspectionType;
+  final Value<String?> parentInspectionId;
   final Value<String> status;
   final Value<String?> scheduledFor;
   final Value<String?> startedAt;
@@ -6196,6 +6411,7 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
     this.templateVersionId = const Value.absent(),
     this.inspectorId = const Value.absent(),
     this.inspectionType = const Value.absent(),
+    this.parentInspectionId = const Value.absent(),
     this.status = const Value.absent(),
     this.scheduledFor = const Value.absent(),
     this.startedAt = const Value.absent(),
@@ -6219,6 +6435,7 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
     required String templateVersionId,
     this.inspectorId = const Value.absent(),
     this.inspectionType = const Value.absent(),
+    this.parentInspectionId = const Value.absent(),
     required String status,
     this.scheduledFor = const Value.absent(),
     this.startedAt = const Value.absent(),
@@ -6248,6 +6465,7 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
     Expression<String>? templateVersionId,
     Expression<String>? inspectorId,
     Expression<String>? inspectionType,
+    Expression<String>? parentInspectionId,
     Expression<String>? status,
     Expression<String>? scheduledFor,
     Expression<String>? startedAt,
@@ -6271,6 +6489,8 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
       if (templateVersionId != null) 'template_version_id': templateVersionId,
       if (inspectorId != null) 'inspector_id': inspectorId,
       if (inspectionType != null) 'inspection_type': inspectionType,
+      if (parentInspectionId != null)
+        'parent_inspection_id': parentInspectionId,
       if (status != null) 'status': status,
       if (scheduledFor != null) 'scheduled_for': scheduledFor,
       if (startedAt != null) 'started_at': startedAt,
@@ -6296,6 +6516,7 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
     Value<String>? templateVersionId,
     Value<String?>? inspectorId,
     Value<String>? inspectionType,
+    Value<String?>? parentInspectionId,
     Value<String>? status,
     Value<String?>? scheduledFor,
     Value<String?>? startedAt,
@@ -6319,6 +6540,7 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
       templateVersionId: templateVersionId ?? this.templateVersionId,
       inspectorId: inspectorId ?? this.inspectorId,
       inspectionType: inspectionType ?? this.inspectionType,
+      parentInspectionId: parentInspectionId ?? this.parentInspectionId,
       status: status ?? this.status,
       scheduledFor: scheduledFor ?? this.scheduledFor,
       startedAt: startedAt ?? this.startedAt,
@@ -6365,6 +6587,9 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
     }
     if (inspectionType.present) {
       map['inspection_type'] = Variable<String>(inspectionType.value);
+    }
+    if (parentInspectionId.present) {
+      map['parent_inspection_id'] = Variable<String>(parentInspectionId.value);
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
@@ -6415,6 +6640,7 @@ class LocalInspectionsCompanion extends UpdateCompanion<LocalInspection> {
           ..write('templateVersionId: $templateVersionId, ')
           ..write('inspectorId: $inspectorId, ')
           ..write('inspectionType: $inspectionType, ')
+          ..write('parentInspectionId: $parentInspectionId, ')
           ..write('status: $status, ')
           ..write('scheduledFor: $scheduledFor, ')
           ..write('startedAt: $startedAt, ')
@@ -8766,6 +8992,80 @@ class $LocalEvidenceTable extends LocalEvidence
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _serverReceivedAtMeta = const VerificationMeta(
+    'serverReceivedAt',
+  );
+  @override
+  late final GeneratedColumn<String> serverReceivedAt = GeneratedColumn<String>(
+    'server_received_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gpsLatMeta = const VerificationMeta('gpsLat');
+  @override
+  late final GeneratedColumn<double> gpsLat = GeneratedColumn<double>(
+    'gps_lat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gpsLngMeta = const VerificationMeta('gpsLng');
+  @override
+  late final GeneratedColumn<double> gpsLng = GeneratedColumn<double>(
+    'gps_lng',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gpsAccuracyMetersMeta = const VerificationMeta(
+    'gpsAccuracyMeters',
+  );
+  @override
+  late final GeneratedColumn<double> gpsAccuracyMeters =
+      GeneratedColumn<double>(
+        'gps_accuracy_meters',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _deviceModelMeta = const VerificationMeta(
+    'deviceModel',
+  );
+  @override
+  late final GeneratedColumn<String> deviceModel = GeneratedColumn<String>(
+    'device_model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _annotationsJsonMeta = const VerificationMeta(
+    'annotationsJson',
+  );
+  @override
+  late final GeneratedColumn<String> annotationsJson = GeneratedColumn<String>(
+    'annotations_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _annotationsVersionMeta =
+      const VerificationMeta('annotationsVersion');
+  @override
+  late final GeneratedColumn<int> annotationsVersion = GeneratedColumn<int>(
+    'annotations_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _voidedAtMeta = const VerificationMeta(
     'voidedAt',
   );
@@ -8825,6 +9125,13 @@ class $LocalEvidenceTable extends LocalEvidence
     displayUrl,
     sha256,
     deviceCapturedAt,
+    serverReceivedAt,
+    gpsLat,
+    gpsLng,
+    gpsAccuracyMeters,
+    deviceModel,
+    annotationsJson,
+    annotationsVersion,
     voidedAt,
     voidReason,
     syncStatus,
@@ -8931,6 +9238,63 @@ class $LocalEvidenceTable extends LocalEvidence
         ),
       );
     }
+    if (data.containsKey('server_received_at')) {
+      context.handle(
+        _serverReceivedAtMeta,
+        serverReceivedAt.isAcceptableOrUnknown(
+          data['server_received_at']!,
+          _serverReceivedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gps_lat')) {
+      context.handle(
+        _gpsLatMeta,
+        gpsLat.isAcceptableOrUnknown(data['gps_lat']!, _gpsLatMeta),
+      );
+    }
+    if (data.containsKey('gps_lng')) {
+      context.handle(
+        _gpsLngMeta,
+        gpsLng.isAcceptableOrUnknown(data['gps_lng']!, _gpsLngMeta),
+      );
+    }
+    if (data.containsKey('gps_accuracy_meters')) {
+      context.handle(
+        _gpsAccuracyMetersMeta,
+        gpsAccuracyMeters.isAcceptableOrUnknown(
+          data['gps_accuracy_meters']!,
+          _gpsAccuracyMetersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('device_model')) {
+      context.handle(
+        _deviceModelMeta,
+        deviceModel.isAcceptableOrUnknown(
+          data['device_model']!,
+          _deviceModelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('annotations_json')) {
+      context.handle(
+        _annotationsJsonMeta,
+        annotationsJson.isAcceptableOrUnknown(
+          data['annotations_json']!,
+          _annotationsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('annotations_version')) {
+      context.handle(
+        _annotationsVersionMeta,
+        annotationsVersion.isAcceptableOrUnknown(
+          data['annotations_version']!,
+          _annotationsVersionMeta,
+        ),
+      );
+    }
     if (data.containsKey('voided_at')) {
       context.handle(
         _voidedAtMeta,
@@ -9017,6 +9381,34 @@ class $LocalEvidenceTable extends LocalEvidence
         DriftSqlType.string,
         data['${effectivePrefix}device_captured_at'],
       ),
+      serverReceivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_received_at'],
+      ),
+      gpsLat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}gps_lat'],
+      ),
+      gpsLng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}gps_lng'],
+      ),
+      gpsAccuracyMeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}gps_accuracy_meters'],
+      ),
+      deviceModel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_model'],
+      ),
+      annotationsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}annotations_json'],
+      ),
+      annotationsVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}annotations_version'],
+      )!,
       voidedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}voided_at'],
@@ -9056,6 +9448,13 @@ class LocalEvidenceData extends DataClass
   final String? displayUrl;
   final String? sha256;
   final String? deviceCapturedAt;
+  final String? serverReceivedAt;
+  final double? gpsLat;
+  final double? gpsLng;
+  final double? gpsAccuracyMeters;
+  final String? deviceModel;
+  final String? annotationsJson;
+  final int annotationsVersion;
   final String? voidedAt;
   final String? voidReason;
   final String syncStatus;
@@ -9073,6 +9472,13 @@ class LocalEvidenceData extends DataClass
     this.displayUrl,
     this.sha256,
     this.deviceCapturedAt,
+    this.serverReceivedAt,
+    this.gpsLat,
+    this.gpsLng,
+    this.gpsAccuracyMeters,
+    this.deviceModel,
+    this.annotationsJson,
+    required this.annotationsVersion,
     this.voidedAt,
     this.voidReason,
     required this.syncStatus,
@@ -9109,6 +9515,25 @@ class LocalEvidenceData extends DataClass
     if (!nullToAbsent || deviceCapturedAt != null) {
       map['device_captured_at'] = Variable<String>(deviceCapturedAt);
     }
+    if (!nullToAbsent || serverReceivedAt != null) {
+      map['server_received_at'] = Variable<String>(serverReceivedAt);
+    }
+    if (!nullToAbsent || gpsLat != null) {
+      map['gps_lat'] = Variable<double>(gpsLat);
+    }
+    if (!nullToAbsent || gpsLng != null) {
+      map['gps_lng'] = Variable<double>(gpsLng);
+    }
+    if (!nullToAbsent || gpsAccuracyMeters != null) {
+      map['gps_accuracy_meters'] = Variable<double>(gpsAccuracyMeters);
+    }
+    if (!nullToAbsent || deviceModel != null) {
+      map['device_model'] = Variable<String>(deviceModel);
+    }
+    if (!nullToAbsent || annotationsJson != null) {
+      map['annotations_json'] = Variable<String>(annotationsJson);
+    }
+    map['annotations_version'] = Variable<int>(annotationsVersion);
     if (!nullToAbsent || voidedAt != null) {
       map['voided_at'] = Variable<String>(voidedAt);
     }
@@ -9150,6 +9575,25 @@ class LocalEvidenceData extends DataClass
       deviceCapturedAt: deviceCapturedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deviceCapturedAt),
+      serverReceivedAt: serverReceivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverReceivedAt),
+      gpsLat: gpsLat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gpsLat),
+      gpsLng: gpsLng == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gpsLng),
+      gpsAccuracyMeters: gpsAccuracyMeters == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gpsAccuracyMeters),
+      deviceModel: deviceModel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceModel),
+      annotationsJson: annotationsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(annotationsJson),
+      annotationsVersion: Value(annotationsVersion),
       voidedAt: voidedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(voidedAt),
@@ -9179,6 +9623,15 @@ class LocalEvidenceData extends DataClass
       displayUrl: serializer.fromJson<String?>(json['displayUrl']),
       sha256: serializer.fromJson<String?>(json['sha256']),
       deviceCapturedAt: serializer.fromJson<String?>(json['deviceCapturedAt']),
+      serverReceivedAt: serializer.fromJson<String?>(json['serverReceivedAt']),
+      gpsLat: serializer.fromJson<double?>(json['gpsLat']),
+      gpsLng: serializer.fromJson<double?>(json['gpsLng']),
+      gpsAccuracyMeters: serializer.fromJson<double?>(
+        json['gpsAccuracyMeters'],
+      ),
+      deviceModel: serializer.fromJson<String?>(json['deviceModel']),
+      annotationsJson: serializer.fromJson<String?>(json['annotationsJson']),
+      annotationsVersion: serializer.fromJson<int>(json['annotationsVersion']),
       voidedAt: serializer.fromJson<String?>(json['voidedAt']),
       voidReason: serializer.fromJson<String?>(json['voidReason']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -9201,6 +9654,13 @@ class LocalEvidenceData extends DataClass
       'displayUrl': serializer.toJson<String?>(displayUrl),
       'sha256': serializer.toJson<String?>(sha256),
       'deviceCapturedAt': serializer.toJson<String?>(deviceCapturedAt),
+      'serverReceivedAt': serializer.toJson<String?>(serverReceivedAt),
+      'gpsLat': serializer.toJson<double?>(gpsLat),
+      'gpsLng': serializer.toJson<double?>(gpsLng),
+      'gpsAccuracyMeters': serializer.toJson<double?>(gpsAccuracyMeters),
+      'deviceModel': serializer.toJson<String?>(deviceModel),
+      'annotationsJson': serializer.toJson<String?>(annotationsJson),
+      'annotationsVersion': serializer.toJson<int>(annotationsVersion),
       'voidedAt': serializer.toJson<String?>(voidedAt),
       'voidReason': serializer.toJson<String?>(voidReason),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -9221,6 +9681,13 @@ class LocalEvidenceData extends DataClass
     Value<String?> displayUrl = const Value.absent(),
     Value<String?> sha256 = const Value.absent(),
     Value<String?> deviceCapturedAt = const Value.absent(),
+    Value<String?> serverReceivedAt = const Value.absent(),
+    Value<double?> gpsLat = const Value.absent(),
+    Value<double?> gpsLng = const Value.absent(),
+    Value<double?> gpsAccuracyMeters = const Value.absent(),
+    Value<String?> deviceModel = const Value.absent(),
+    Value<String?> annotationsJson = const Value.absent(),
+    int? annotationsVersion,
     Value<String?> voidedAt = const Value.absent(),
     Value<String?> voidReason = const Value.absent(),
     String? syncStatus,
@@ -9242,6 +9709,19 @@ class LocalEvidenceData extends DataClass
     deviceCapturedAt: deviceCapturedAt.present
         ? deviceCapturedAt.value
         : this.deviceCapturedAt,
+    serverReceivedAt: serverReceivedAt.present
+        ? serverReceivedAt.value
+        : this.serverReceivedAt,
+    gpsLat: gpsLat.present ? gpsLat.value : this.gpsLat,
+    gpsLng: gpsLng.present ? gpsLng.value : this.gpsLng,
+    gpsAccuracyMeters: gpsAccuracyMeters.present
+        ? gpsAccuracyMeters.value
+        : this.gpsAccuracyMeters,
+    deviceModel: deviceModel.present ? deviceModel.value : this.deviceModel,
+    annotationsJson: annotationsJson.present
+        ? annotationsJson.value
+        : this.annotationsJson,
+    annotationsVersion: annotationsVersion ?? this.annotationsVersion,
     voidedAt: voidedAt.present ? voidedAt.value : this.voidedAt,
     voidReason: voidReason.present ? voidReason.value : this.voidReason,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -9271,6 +9751,23 @@ class LocalEvidenceData extends DataClass
       deviceCapturedAt: data.deviceCapturedAt.present
           ? data.deviceCapturedAt.value
           : this.deviceCapturedAt,
+      serverReceivedAt: data.serverReceivedAt.present
+          ? data.serverReceivedAt.value
+          : this.serverReceivedAt,
+      gpsLat: data.gpsLat.present ? data.gpsLat.value : this.gpsLat,
+      gpsLng: data.gpsLng.present ? data.gpsLng.value : this.gpsLng,
+      gpsAccuracyMeters: data.gpsAccuracyMeters.present
+          ? data.gpsAccuracyMeters.value
+          : this.gpsAccuracyMeters,
+      deviceModel: data.deviceModel.present
+          ? data.deviceModel.value
+          : this.deviceModel,
+      annotationsJson: data.annotationsJson.present
+          ? data.annotationsJson.value
+          : this.annotationsJson,
+      annotationsVersion: data.annotationsVersion.present
+          ? data.annotationsVersion.value
+          : this.annotationsVersion,
       voidedAt: data.voidedAt.present ? data.voidedAt.value : this.voidedAt,
       voidReason: data.voidReason.present
           ? data.voidReason.value
@@ -9299,6 +9796,13 @@ class LocalEvidenceData extends DataClass
           ..write('displayUrl: $displayUrl, ')
           ..write('sha256: $sha256, ')
           ..write('deviceCapturedAt: $deviceCapturedAt, ')
+          ..write('serverReceivedAt: $serverReceivedAt, ')
+          ..write('gpsLat: $gpsLat, ')
+          ..write('gpsLng: $gpsLng, ')
+          ..write('gpsAccuracyMeters: $gpsAccuracyMeters, ')
+          ..write('deviceModel: $deviceModel, ')
+          ..write('annotationsJson: $annotationsJson, ')
+          ..write('annotationsVersion: $annotationsVersion, ')
           ..write('voidedAt: $voidedAt, ')
           ..write('voidReason: $voidReason, ')
           ..write('syncStatus: $syncStatus, ')
@@ -9308,7 +9812,7 @@ class LocalEvidenceData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     organizationId,
     projectId,
@@ -9321,11 +9825,18 @@ class LocalEvidenceData extends DataClass
     displayUrl,
     sha256,
     deviceCapturedAt,
+    serverReceivedAt,
+    gpsLat,
+    gpsLng,
+    gpsAccuracyMeters,
+    deviceModel,
+    annotationsJson,
+    annotationsVersion,
     voidedAt,
     voidReason,
     syncStatus,
     updatedAtLocal,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9342,6 +9853,13 @@ class LocalEvidenceData extends DataClass
           other.displayUrl == this.displayUrl &&
           other.sha256 == this.sha256 &&
           other.deviceCapturedAt == this.deviceCapturedAt &&
+          other.serverReceivedAt == this.serverReceivedAt &&
+          other.gpsLat == this.gpsLat &&
+          other.gpsLng == this.gpsLng &&
+          other.gpsAccuracyMeters == this.gpsAccuracyMeters &&
+          other.deviceModel == this.deviceModel &&
+          other.annotationsJson == this.annotationsJson &&
+          other.annotationsVersion == this.annotationsVersion &&
           other.voidedAt == this.voidedAt &&
           other.voidReason == this.voidReason &&
           other.syncStatus == this.syncStatus &&
@@ -9361,6 +9879,13 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
   final Value<String?> displayUrl;
   final Value<String?> sha256;
   final Value<String?> deviceCapturedAt;
+  final Value<String?> serverReceivedAt;
+  final Value<double?> gpsLat;
+  final Value<double?> gpsLng;
+  final Value<double?> gpsAccuracyMeters;
+  final Value<String?> deviceModel;
+  final Value<String?> annotationsJson;
+  final Value<int> annotationsVersion;
   final Value<String?> voidedAt;
   final Value<String?> voidReason;
   final Value<String> syncStatus;
@@ -9379,6 +9904,13 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
     this.displayUrl = const Value.absent(),
     this.sha256 = const Value.absent(),
     this.deviceCapturedAt = const Value.absent(),
+    this.serverReceivedAt = const Value.absent(),
+    this.gpsLat = const Value.absent(),
+    this.gpsLng = const Value.absent(),
+    this.gpsAccuracyMeters = const Value.absent(),
+    this.deviceModel = const Value.absent(),
+    this.annotationsJson = const Value.absent(),
+    this.annotationsVersion = const Value.absent(),
     this.voidedAt = const Value.absent(),
     this.voidReason = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -9398,6 +9930,13 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
     this.displayUrl = const Value.absent(),
     this.sha256 = const Value.absent(),
     this.deviceCapturedAt = const Value.absent(),
+    this.serverReceivedAt = const Value.absent(),
+    this.gpsLat = const Value.absent(),
+    this.gpsLng = const Value.absent(),
+    this.gpsAccuracyMeters = const Value.absent(),
+    this.deviceModel = const Value.absent(),
+    this.annotationsJson = const Value.absent(),
+    this.annotationsVersion = const Value.absent(),
     this.voidedAt = const Value.absent(),
     this.voidReason = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -9421,6 +9960,13 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
     Expression<String>? displayUrl,
     Expression<String>? sha256,
     Expression<String>? deviceCapturedAt,
+    Expression<String>? serverReceivedAt,
+    Expression<double>? gpsLat,
+    Expression<double>? gpsLng,
+    Expression<double>? gpsAccuracyMeters,
+    Expression<String>? deviceModel,
+    Expression<String>? annotationsJson,
+    Expression<int>? annotationsVersion,
     Expression<String>? voidedAt,
     Expression<String>? voidReason,
     Expression<String>? syncStatus,
@@ -9440,6 +9986,13 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
       if (displayUrl != null) 'display_url': displayUrl,
       if (sha256 != null) 'sha256': sha256,
       if (deviceCapturedAt != null) 'device_captured_at': deviceCapturedAt,
+      if (serverReceivedAt != null) 'server_received_at': serverReceivedAt,
+      if (gpsLat != null) 'gps_lat': gpsLat,
+      if (gpsLng != null) 'gps_lng': gpsLng,
+      if (gpsAccuracyMeters != null) 'gps_accuracy_meters': gpsAccuracyMeters,
+      if (deviceModel != null) 'device_model': deviceModel,
+      if (annotationsJson != null) 'annotations_json': annotationsJson,
+      if (annotationsVersion != null) 'annotations_version': annotationsVersion,
       if (voidedAt != null) 'voided_at': voidedAt,
       if (voidReason != null) 'void_reason': voidReason,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -9461,6 +10014,13 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
     Value<String?>? displayUrl,
     Value<String?>? sha256,
     Value<String?>? deviceCapturedAt,
+    Value<String?>? serverReceivedAt,
+    Value<double?>? gpsLat,
+    Value<double?>? gpsLng,
+    Value<double?>? gpsAccuracyMeters,
+    Value<String?>? deviceModel,
+    Value<String?>? annotationsJson,
+    Value<int>? annotationsVersion,
     Value<String?>? voidedAt,
     Value<String?>? voidReason,
     Value<String>? syncStatus,
@@ -9480,6 +10040,13 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
       displayUrl: displayUrl ?? this.displayUrl,
       sha256: sha256 ?? this.sha256,
       deviceCapturedAt: deviceCapturedAt ?? this.deviceCapturedAt,
+      serverReceivedAt: serverReceivedAt ?? this.serverReceivedAt,
+      gpsLat: gpsLat ?? this.gpsLat,
+      gpsLng: gpsLng ?? this.gpsLng,
+      gpsAccuracyMeters: gpsAccuracyMeters ?? this.gpsAccuracyMeters,
+      deviceModel: deviceModel ?? this.deviceModel,
+      annotationsJson: annotationsJson ?? this.annotationsJson,
+      annotationsVersion: annotationsVersion ?? this.annotationsVersion,
       voidedAt: voidedAt ?? this.voidedAt,
       voidReason: voidReason ?? this.voidReason,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -9527,6 +10094,27 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
     if (deviceCapturedAt.present) {
       map['device_captured_at'] = Variable<String>(deviceCapturedAt.value);
     }
+    if (serverReceivedAt.present) {
+      map['server_received_at'] = Variable<String>(serverReceivedAt.value);
+    }
+    if (gpsLat.present) {
+      map['gps_lat'] = Variable<double>(gpsLat.value);
+    }
+    if (gpsLng.present) {
+      map['gps_lng'] = Variable<double>(gpsLng.value);
+    }
+    if (gpsAccuracyMeters.present) {
+      map['gps_accuracy_meters'] = Variable<double>(gpsAccuracyMeters.value);
+    }
+    if (deviceModel.present) {
+      map['device_model'] = Variable<String>(deviceModel.value);
+    }
+    if (annotationsJson.present) {
+      map['annotations_json'] = Variable<String>(annotationsJson.value);
+    }
+    if (annotationsVersion.present) {
+      map['annotations_version'] = Variable<int>(annotationsVersion.value);
+    }
     if (voidedAt.present) {
       map['voided_at'] = Variable<String>(voidedAt.value);
     }
@@ -9560,9 +10148,2463 @@ class LocalEvidenceCompanion extends UpdateCompanion<LocalEvidenceData> {
           ..write('displayUrl: $displayUrl, ')
           ..write('sha256: $sha256, ')
           ..write('deviceCapturedAt: $deviceCapturedAt, ')
+          ..write('serverReceivedAt: $serverReceivedAt, ')
+          ..write('gpsLat: $gpsLat, ')
+          ..write('gpsLng: $gpsLng, ')
+          ..write('gpsAccuracyMeters: $gpsAccuracyMeters, ')
+          ..write('deviceModel: $deviceModel, ')
+          ..write('annotationsJson: $annotationsJson, ')
+          ..write('annotationsVersion: $annotationsVersion, ')
           ..write('voidedAt: $voidedAt, ')
           ..write('voidReason: $voidReason, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('updatedAtLocal: $updatedAtLocal, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedFloorPlansTable extends CachedFloorPlans
+    with TableInfo<$CachedFloorPlansTable, CachedFloorPlan> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedFloorPlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _organizationIdMeta = const VerificationMeta(
+    'organizationId',
+  );
+  @override
+  late final GeneratedColumn<String> organizationId = GeneratedColumn<String>(
+    'organization_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitTypeIdMeta = const VerificationMeta(
+    'unitTypeId',
+  );
+  @override
+  late final GeneratedColumn<String> unitTypeId = GeneratedColumn<String>(
+    'unit_type_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _floorIdMeta = const VerificationMeta(
+    'floorId',
+  );
+  @override
+  late final GeneratedColumn<String> floorId = GeneratedColumn<String>(
+    'floor_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _thumbUrlMeta = const VerificationMeta(
+    'thumbUrl',
+  );
+  @override
+  late final GeneratedColumn<String> thumbUrl = GeneratedColumn<String>(
+    'thumb_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _displayUrlMeta = const VerificationMeta(
+    'displayUrl',
+  );
+  @override
+  late final GeneratedColumn<String> displayUrl = GeneratedColumn<String>(
+    'display_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _localPathMeta = const VerificationMeta(
+    'localPath',
+  );
+  @override
+  late final GeneratedColumn<String> localPath = GeneratedColumn<String>(
+    'local_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtServerMeta = const VerificationMeta(
+    'updatedAtServer',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtServer = GeneratedColumn<int>(
+    'updated_at_server',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    organizationId,
+    projectId,
+    unitTypeId,
+    floorId,
+    name,
+    thumbUrl,
+    displayUrl,
+    localPath,
+    updatedAtServer,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_floor_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedFloorPlan> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('organization_id')) {
+      context.handle(
+        _organizationIdMeta,
+        organizationId.isAcceptableOrUnknown(
+          data['organization_id']!,
+          _organizationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_organizationIdMeta);
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('unit_type_id')) {
+      context.handle(
+        _unitTypeIdMeta,
+        unitTypeId.isAcceptableOrUnknown(
+          data['unit_type_id']!,
+          _unitTypeIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('floor_id')) {
+      context.handle(
+        _floorIdMeta,
+        floorId.isAcceptableOrUnknown(data['floor_id']!, _floorIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('thumb_url')) {
+      context.handle(
+        _thumbUrlMeta,
+        thumbUrl.isAcceptableOrUnknown(data['thumb_url']!, _thumbUrlMeta),
+      );
+    }
+    if (data.containsKey('display_url')) {
+      context.handle(
+        _displayUrlMeta,
+        displayUrl.isAcceptableOrUnknown(data['display_url']!, _displayUrlMeta),
+      );
+    }
+    if (data.containsKey('local_path')) {
+      context.handle(
+        _localPathMeta,
+        localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta),
+      );
+    }
+    if (data.containsKey('updated_at_server')) {
+      context.handle(
+        _updatedAtServerMeta,
+        updatedAtServer.isAcceptableOrUnknown(
+          data['updated_at_server']!,
+          _updatedAtServerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedFloorPlan map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedFloorPlan(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      organizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_id'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      unitTypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_type_id'],
+      ),
+      floorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}floor_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      thumbUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}thumb_url'],
+      ),
+      displayUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_url'],
+      ),
+      localPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_path'],
+      ),
+      updatedAtServer: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_server'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $CachedFloorPlansTable createAlias(String alias) {
+    return $CachedFloorPlansTable(attachedDatabase, alias);
+  }
+}
+
+class CachedFloorPlan extends DataClass implements Insertable<CachedFloorPlan> {
+  final String id;
+  final String organizationId;
+  final String projectId;
+  final String? unitTypeId;
+  final String? floorId;
+  final String name;
+  final String? thumbUrl;
+  final String? displayUrl;
+  final String? localPath;
+  final int? updatedAtServer;
+  final int? deletedAt;
+  const CachedFloorPlan({
+    required this.id,
+    required this.organizationId,
+    required this.projectId,
+    this.unitTypeId,
+    this.floorId,
+    required this.name,
+    this.thumbUrl,
+    this.displayUrl,
+    this.localPath,
+    this.updatedAtServer,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['organization_id'] = Variable<String>(organizationId);
+    map['project_id'] = Variable<String>(projectId);
+    if (!nullToAbsent || unitTypeId != null) {
+      map['unit_type_id'] = Variable<String>(unitTypeId);
+    }
+    if (!nullToAbsent || floorId != null) {
+      map['floor_id'] = Variable<String>(floorId);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || thumbUrl != null) {
+      map['thumb_url'] = Variable<String>(thumbUrl);
+    }
+    if (!nullToAbsent || displayUrl != null) {
+      map['display_url'] = Variable<String>(displayUrl);
+    }
+    if (!nullToAbsent || localPath != null) {
+      map['local_path'] = Variable<String>(localPath);
+    }
+    if (!nullToAbsent || updatedAtServer != null) {
+      map['updated_at_server'] = Variable<int>(updatedAtServer);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    return map;
+  }
+
+  CachedFloorPlansCompanion toCompanion(bool nullToAbsent) {
+    return CachedFloorPlansCompanion(
+      id: Value(id),
+      organizationId: Value(organizationId),
+      projectId: Value(projectId),
+      unitTypeId: unitTypeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitTypeId),
+      floorId: floorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(floorId),
+      name: Value(name),
+      thumbUrl: thumbUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(thumbUrl),
+      displayUrl: displayUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayUrl),
+      localPath: localPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localPath),
+      updatedAtServer: updatedAtServer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAtServer),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory CachedFloorPlan.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedFloorPlan(
+      id: serializer.fromJson<String>(json['id']),
+      organizationId: serializer.fromJson<String>(json['organizationId']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      unitTypeId: serializer.fromJson<String?>(json['unitTypeId']),
+      floorId: serializer.fromJson<String?>(json['floorId']),
+      name: serializer.fromJson<String>(json['name']),
+      thumbUrl: serializer.fromJson<String?>(json['thumbUrl']),
+      displayUrl: serializer.fromJson<String?>(json['displayUrl']),
+      localPath: serializer.fromJson<String?>(json['localPath']),
+      updatedAtServer: serializer.fromJson<int?>(json['updatedAtServer']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'organizationId': serializer.toJson<String>(organizationId),
+      'projectId': serializer.toJson<String>(projectId),
+      'unitTypeId': serializer.toJson<String?>(unitTypeId),
+      'floorId': serializer.toJson<String?>(floorId),
+      'name': serializer.toJson<String>(name),
+      'thumbUrl': serializer.toJson<String?>(thumbUrl),
+      'displayUrl': serializer.toJson<String?>(displayUrl),
+      'localPath': serializer.toJson<String?>(localPath),
+      'updatedAtServer': serializer.toJson<int?>(updatedAtServer),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+    };
+  }
+
+  CachedFloorPlan copyWith({
+    String? id,
+    String? organizationId,
+    String? projectId,
+    Value<String?> unitTypeId = const Value.absent(),
+    Value<String?> floorId = const Value.absent(),
+    String? name,
+    Value<String?> thumbUrl = const Value.absent(),
+    Value<String?> displayUrl = const Value.absent(),
+    Value<String?> localPath = const Value.absent(),
+    Value<int?> updatedAtServer = const Value.absent(),
+    Value<int?> deletedAt = const Value.absent(),
+  }) => CachedFloorPlan(
+    id: id ?? this.id,
+    organizationId: organizationId ?? this.organizationId,
+    projectId: projectId ?? this.projectId,
+    unitTypeId: unitTypeId.present ? unitTypeId.value : this.unitTypeId,
+    floorId: floorId.present ? floorId.value : this.floorId,
+    name: name ?? this.name,
+    thumbUrl: thumbUrl.present ? thumbUrl.value : this.thumbUrl,
+    displayUrl: displayUrl.present ? displayUrl.value : this.displayUrl,
+    localPath: localPath.present ? localPath.value : this.localPath,
+    updatedAtServer: updatedAtServer.present
+        ? updatedAtServer.value
+        : this.updatedAtServer,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  CachedFloorPlan copyWithCompanion(CachedFloorPlansCompanion data) {
+    return CachedFloorPlan(
+      id: data.id.present ? data.id.value : this.id,
+      organizationId: data.organizationId.present
+          ? data.organizationId.value
+          : this.organizationId,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      unitTypeId: data.unitTypeId.present
+          ? data.unitTypeId.value
+          : this.unitTypeId,
+      floorId: data.floorId.present ? data.floorId.value : this.floorId,
+      name: data.name.present ? data.name.value : this.name,
+      thumbUrl: data.thumbUrl.present ? data.thumbUrl.value : this.thumbUrl,
+      displayUrl: data.displayUrl.present
+          ? data.displayUrl.value
+          : this.displayUrl,
+      localPath: data.localPath.present ? data.localPath.value : this.localPath,
+      updatedAtServer: data.updatedAtServer.present
+          ? data.updatedAtServer.value
+          : this.updatedAtServer,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedFloorPlan(')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('projectId: $projectId, ')
+          ..write('unitTypeId: $unitTypeId, ')
+          ..write('floorId: $floorId, ')
+          ..write('name: $name, ')
+          ..write('thumbUrl: $thumbUrl, ')
+          ..write('displayUrl: $displayUrl, ')
+          ..write('localPath: $localPath, ')
+          ..write('updatedAtServer: $updatedAtServer, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    organizationId,
+    projectId,
+    unitTypeId,
+    floorId,
+    name,
+    thumbUrl,
+    displayUrl,
+    localPath,
+    updatedAtServer,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedFloorPlan &&
+          other.id == this.id &&
+          other.organizationId == this.organizationId &&
+          other.projectId == this.projectId &&
+          other.unitTypeId == this.unitTypeId &&
+          other.floorId == this.floorId &&
+          other.name == this.name &&
+          other.thumbUrl == this.thumbUrl &&
+          other.displayUrl == this.displayUrl &&
+          other.localPath == this.localPath &&
+          other.updatedAtServer == this.updatedAtServer &&
+          other.deletedAt == this.deletedAt);
+}
+
+class CachedFloorPlansCompanion extends UpdateCompanion<CachedFloorPlan> {
+  final Value<String> id;
+  final Value<String> organizationId;
+  final Value<String> projectId;
+  final Value<String?> unitTypeId;
+  final Value<String?> floorId;
+  final Value<String> name;
+  final Value<String?> thumbUrl;
+  final Value<String?> displayUrl;
+  final Value<String?> localPath;
+  final Value<int?> updatedAtServer;
+  final Value<int?> deletedAt;
+  final Value<int> rowid;
+  const CachedFloorPlansCompanion({
+    this.id = const Value.absent(),
+    this.organizationId = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.unitTypeId = const Value.absent(),
+    this.floorId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.thumbUrl = const Value.absent(),
+    this.displayUrl = const Value.absent(),
+    this.localPath = const Value.absent(),
+    this.updatedAtServer = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedFloorPlansCompanion.insert({
+    required String id,
+    required String organizationId,
+    required String projectId,
+    this.unitTypeId = const Value.absent(),
+    this.floorId = const Value.absent(),
+    required String name,
+    this.thumbUrl = const Value.absent(),
+    this.displayUrl = const Value.absent(),
+    this.localPath = const Value.absent(),
+    this.updatedAtServer = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       organizationId = Value(organizationId),
+       projectId = Value(projectId),
+       name = Value(name);
+  static Insertable<CachedFloorPlan> custom({
+    Expression<String>? id,
+    Expression<String>? organizationId,
+    Expression<String>? projectId,
+    Expression<String>? unitTypeId,
+    Expression<String>? floorId,
+    Expression<String>? name,
+    Expression<String>? thumbUrl,
+    Expression<String>? displayUrl,
+    Expression<String>? localPath,
+    Expression<int>? updatedAtServer,
+    Expression<int>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (organizationId != null) 'organization_id': organizationId,
+      if (projectId != null) 'project_id': projectId,
+      if (unitTypeId != null) 'unit_type_id': unitTypeId,
+      if (floorId != null) 'floor_id': floorId,
+      if (name != null) 'name': name,
+      if (thumbUrl != null) 'thumb_url': thumbUrl,
+      if (displayUrl != null) 'display_url': displayUrl,
+      if (localPath != null) 'local_path': localPath,
+      if (updatedAtServer != null) 'updated_at_server': updatedAtServer,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedFloorPlansCompanion copyWith({
+    Value<String>? id,
+    Value<String>? organizationId,
+    Value<String>? projectId,
+    Value<String?>? unitTypeId,
+    Value<String?>? floorId,
+    Value<String>? name,
+    Value<String?>? thumbUrl,
+    Value<String?>? displayUrl,
+    Value<String?>? localPath,
+    Value<int?>? updatedAtServer,
+    Value<int?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedFloorPlansCompanion(
+      id: id ?? this.id,
+      organizationId: organizationId ?? this.organizationId,
+      projectId: projectId ?? this.projectId,
+      unitTypeId: unitTypeId ?? this.unitTypeId,
+      floorId: floorId ?? this.floorId,
+      name: name ?? this.name,
+      thumbUrl: thumbUrl ?? this.thumbUrl,
+      displayUrl: displayUrl ?? this.displayUrl,
+      localPath: localPath ?? this.localPath,
+      updatedAtServer: updatedAtServer ?? this.updatedAtServer,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (organizationId.present) {
+      map['organization_id'] = Variable<String>(organizationId.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (unitTypeId.present) {
+      map['unit_type_id'] = Variable<String>(unitTypeId.value);
+    }
+    if (floorId.present) {
+      map['floor_id'] = Variable<String>(floorId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (thumbUrl.present) {
+      map['thumb_url'] = Variable<String>(thumbUrl.value);
+    }
+    if (displayUrl.present) {
+      map['display_url'] = Variable<String>(displayUrl.value);
+    }
+    if (localPath.present) {
+      map['local_path'] = Variable<String>(localPath.value);
+    }
+    if (updatedAtServer.present) {
+      map['updated_at_server'] = Variable<int>(updatedAtServer.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedFloorPlansCompanion(')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('projectId: $projectId, ')
+          ..write('unitTypeId: $unitTypeId, ')
+          ..write('floorId: $floorId, ')
+          ..write('name: $name, ')
+          ..write('thumbUrl: $thumbUrl, ')
+          ..write('displayUrl: $displayUrl, ')
+          ..write('localPath: $localPath, ')
+          ..write('updatedAtServer: $updatedAtServer, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalDefectMarkersTable extends LocalDefectMarkers
+    with TableInfo<$LocalDefectMarkersTable, LocalDefectMarker> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalDefectMarkersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _defectIdMeta = const VerificationMeta(
+    'defectId',
+  );
+  @override
+  late final GeneratedColumn<String> defectId = GeneratedColumn<String>(
+    'defect_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _floorPlanIdMeta = const VerificationMeta(
+    'floorPlanId',
+  );
+  @override
+  late final GeneratedColumn<String> floorPlanId = GeneratedColumn<String>(
+    'floor_plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _xMeta = const VerificationMeta('x');
+  @override
+  late final GeneratedColumn<double> x = GeneratedColumn<double>(
+    'x',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yMeta = const VerificationMeta('y');
+  @override
+  late final GeneratedColumn<double> y = GeneratedColumn<double>(
+    'y',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  static const VerificationMeta _updatedAtLocalMeta = const VerificationMeta(
+    'updatedAtLocal',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtLocal = GeneratedColumn<int>(
+    'updated_at_local',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    defectId,
+    floorPlanId,
+    x,
+    y,
+    syncStatus,
+    updatedAtLocal,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_defect_markers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalDefectMarker> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('defect_id')) {
+      context.handle(
+        _defectIdMeta,
+        defectId.isAcceptableOrUnknown(data['defect_id']!, _defectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_defectIdMeta);
+    }
+    if (data.containsKey('floor_plan_id')) {
+      context.handle(
+        _floorPlanIdMeta,
+        floorPlanId.isAcceptableOrUnknown(
+          data['floor_plan_id']!,
+          _floorPlanIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_floorPlanIdMeta);
+    }
+    if (data.containsKey('x')) {
+      context.handle(_xMeta, x.isAcceptableOrUnknown(data['x']!, _xMeta));
+    } else if (isInserting) {
+      context.missing(_xMeta);
+    }
+    if (data.containsKey('y')) {
+      context.handle(_yMeta, y.isAcceptableOrUnknown(data['y']!, _yMeta));
+    } else if (isInserting) {
+      context.missing(_yMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('updated_at_local')) {
+      context.handle(
+        _updatedAtLocalMeta,
+        updatedAtLocal.isAcceptableOrUnknown(
+          data['updated_at_local']!,
+          _updatedAtLocalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtLocalMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {defectId};
+  @override
+  LocalDefectMarker map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalDefectMarker(
+      defectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}defect_id'],
+      )!,
+      floorPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}floor_plan_id'],
+      )!,
+      x: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}x'],
+      )!,
+      y: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}y'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      updatedAtLocal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_local'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalDefectMarkersTable createAlias(String alias) {
+    return $LocalDefectMarkersTable(attachedDatabase, alias);
+  }
+}
+
+class LocalDefectMarker extends DataClass
+    implements Insertable<LocalDefectMarker> {
+  final String defectId;
+  final String floorPlanId;
+  final double x;
+  final double y;
+  final String syncStatus;
+  final int updatedAtLocal;
+  const LocalDefectMarker({
+    required this.defectId,
+    required this.floorPlanId,
+    required this.x,
+    required this.y,
+    required this.syncStatus,
+    required this.updatedAtLocal,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['defect_id'] = Variable<String>(defectId);
+    map['floor_plan_id'] = Variable<String>(floorPlanId);
+    map['x'] = Variable<double>(x);
+    map['y'] = Variable<double>(y);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['updated_at_local'] = Variable<int>(updatedAtLocal);
+    return map;
+  }
+
+  LocalDefectMarkersCompanion toCompanion(bool nullToAbsent) {
+    return LocalDefectMarkersCompanion(
+      defectId: Value(defectId),
+      floorPlanId: Value(floorPlanId),
+      x: Value(x),
+      y: Value(y),
+      syncStatus: Value(syncStatus),
+      updatedAtLocal: Value(updatedAtLocal),
+    );
+  }
+
+  factory LocalDefectMarker.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalDefectMarker(
+      defectId: serializer.fromJson<String>(json['defectId']),
+      floorPlanId: serializer.fromJson<String>(json['floorPlanId']),
+      x: serializer.fromJson<double>(json['x']),
+      y: serializer.fromJson<double>(json['y']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      updatedAtLocal: serializer.fromJson<int>(json['updatedAtLocal']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'defectId': serializer.toJson<String>(defectId),
+      'floorPlanId': serializer.toJson<String>(floorPlanId),
+      'x': serializer.toJson<double>(x),
+      'y': serializer.toJson<double>(y),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'updatedAtLocal': serializer.toJson<int>(updatedAtLocal),
+    };
+  }
+
+  LocalDefectMarker copyWith({
+    String? defectId,
+    String? floorPlanId,
+    double? x,
+    double? y,
+    String? syncStatus,
+    int? updatedAtLocal,
+  }) => LocalDefectMarker(
+    defectId: defectId ?? this.defectId,
+    floorPlanId: floorPlanId ?? this.floorPlanId,
+    x: x ?? this.x,
+    y: y ?? this.y,
+    syncStatus: syncStatus ?? this.syncStatus,
+    updatedAtLocal: updatedAtLocal ?? this.updatedAtLocal,
+  );
+  LocalDefectMarker copyWithCompanion(LocalDefectMarkersCompanion data) {
+    return LocalDefectMarker(
+      defectId: data.defectId.present ? data.defectId.value : this.defectId,
+      floorPlanId: data.floorPlanId.present
+          ? data.floorPlanId.value
+          : this.floorPlanId,
+      x: data.x.present ? data.x.value : this.x,
+      y: data.y.present ? data.y.value : this.y,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      updatedAtLocal: data.updatedAtLocal.present
+          ? data.updatedAtLocal.value
+          : this.updatedAtLocal,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalDefectMarker(')
+          ..write('defectId: $defectId, ')
+          ..write('floorPlanId: $floorPlanId, ')
+          ..write('x: $x, ')
+          ..write('y: $y, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('updatedAtLocal: $updatedAtLocal')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(defectId, floorPlanId, x, y, syncStatus, updatedAtLocal);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalDefectMarker &&
+          other.defectId == this.defectId &&
+          other.floorPlanId == this.floorPlanId &&
+          other.x == this.x &&
+          other.y == this.y &&
+          other.syncStatus == this.syncStatus &&
+          other.updatedAtLocal == this.updatedAtLocal);
+}
+
+class LocalDefectMarkersCompanion extends UpdateCompanion<LocalDefectMarker> {
+  final Value<String> defectId;
+  final Value<String> floorPlanId;
+  final Value<double> x;
+  final Value<double> y;
+  final Value<String> syncStatus;
+  final Value<int> updatedAtLocal;
+  final Value<int> rowid;
+  const LocalDefectMarkersCompanion({
+    this.defectId = const Value.absent(),
+    this.floorPlanId = const Value.absent(),
+    this.x = const Value.absent(),
+    this.y = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.updatedAtLocal = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalDefectMarkersCompanion.insert({
+    required String defectId,
+    required String floorPlanId,
+    required double x,
+    required double y,
+    this.syncStatus = const Value.absent(),
+    required int updatedAtLocal,
+    this.rowid = const Value.absent(),
+  }) : defectId = Value(defectId),
+       floorPlanId = Value(floorPlanId),
+       x = Value(x),
+       y = Value(y),
+       updatedAtLocal = Value(updatedAtLocal);
+  static Insertable<LocalDefectMarker> custom({
+    Expression<String>? defectId,
+    Expression<String>? floorPlanId,
+    Expression<double>? x,
+    Expression<double>? y,
+    Expression<String>? syncStatus,
+    Expression<int>? updatedAtLocal,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (defectId != null) 'defect_id': defectId,
+      if (floorPlanId != null) 'floor_plan_id': floorPlanId,
+      if (x != null) 'x': x,
+      if (y != null) 'y': y,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (updatedAtLocal != null) 'updated_at_local': updatedAtLocal,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalDefectMarkersCompanion copyWith({
+    Value<String>? defectId,
+    Value<String>? floorPlanId,
+    Value<double>? x,
+    Value<double>? y,
+    Value<String>? syncStatus,
+    Value<int>? updatedAtLocal,
+    Value<int>? rowid,
+  }) {
+    return LocalDefectMarkersCompanion(
+      defectId: defectId ?? this.defectId,
+      floorPlanId: floorPlanId ?? this.floorPlanId,
+      x: x ?? this.x,
+      y: y ?? this.y,
+      syncStatus: syncStatus ?? this.syncStatus,
+      updatedAtLocal: updatedAtLocal ?? this.updatedAtLocal,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (defectId.present) {
+      map['defect_id'] = Variable<String>(defectId.value);
+    }
+    if (floorPlanId.present) {
+      map['floor_plan_id'] = Variable<String>(floorPlanId.value);
+    }
+    if (x.present) {
+      map['x'] = Variable<double>(x.value);
+    }
+    if (y.present) {
+      map['y'] = Variable<double>(y.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (updatedAtLocal.present) {
+      map['updated_at_local'] = Variable<int>(updatedAtLocal.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalDefectMarkersCompanion(')
+          ..write('defectId: $defectId, ')
+          ..write('floorPlanId: $floorPlanId, ')
+          ..write('x: $x, ')
+          ..write('y: $y, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('updatedAtLocal: $updatedAtLocal, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalDefectCommentsTable extends LocalDefectComments
+    with TableInfo<$LocalDefectCommentsTable, LocalDefectComment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalDefectCommentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _organizationIdMeta = const VerificationMeta(
+    'organizationId',
+  );
+  @override
+  late final GeneratedColumn<String> organizationId = GeneratedColumn<String>(
+    'organization_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<String> projectId = GeneratedColumn<String>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _defectIdMeta = const VerificationMeta(
+    'defectId',
+  );
+  @override
+  late final GeneratedColumn<String> defectId = GeneratedColumn<String>(
+    'defect_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _authorIdMeta = const VerificationMeta(
+    'authorId',
+  );
+  @override
+  late final GeneratedColumn<String> authorId = GeneratedColumn<String>(
+    'author_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorNameMeta = const VerificationMeta(
+    'authorName',
+  );
+  @override
+  late final GeneratedColumn<String> authorName = GeneratedColumn<String>(
+    'author_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mentionsJsonMeta = const VerificationMeta(
+    'mentionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> mentionsJson = GeneratedColumn<String>(
+    'mentions_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _internalMeta = const VerificationMeta(
+    'internal',
+  );
+  @override
+  late final GeneratedColumn<bool> internal = GeneratedColumn<bool>(
+    'internal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("internal" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtIsoMeta = const VerificationMeta(
+    'createdAtIso',
+  );
+  @override
+  late final GeneratedColumn<String> createdAtIso = GeneratedColumn<String>(
+    'created_at_iso',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('synced'),
+  );
+  static const VerificationMeta _updatedAtLocalMeta = const VerificationMeta(
+    'updatedAtLocal',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtLocal = GeneratedColumn<int>(
+    'updated_at_local',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    organizationId,
+    projectId,
+    defectId,
+    authorId,
+    authorName,
+    body,
+    mentionsJson,
+    internal,
+    createdAtIso,
+    syncStatus,
+    updatedAtLocal,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_defect_comments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalDefectComment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('organization_id')) {
+      context.handle(
+        _organizationIdMeta,
+        organizationId.isAcceptableOrUnknown(
+          data['organization_id']!,
+          _organizationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_organizationIdMeta);
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('defect_id')) {
+      context.handle(
+        _defectIdMeta,
+        defectId.isAcceptableOrUnknown(data['defect_id']!, _defectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_defectIdMeta);
+    }
+    if (data.containsKey('author_id')) {
+      context.handle(
+        _authorIdMeta,
+        authorId.isAcceptableOrUnknown(data['author_id']!, _authorIdMeta),
+      );
+    }
+    if (data.containsKey('author_name')) {
+      context.handle(
+        _authorNameMeta,
+        authorName.isAcceptableOrUnknown(data['author_name']!, _authorNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_authorNameMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('mentions_json')) {
+      context.handle(
+        _mentionsJsonMeta,
+        mentionsJson.isAcceptableOrUnknown(
+          data['mentions_json']!,
+          _mentionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('internal')) {
+      context.handle(
+        _internalMeta,
+        internal.isAcceptableOrUnknown(data['internal']!, _internalMeta),
+      );
+    }
+    if (data.containsKey('created_at_iso')) {
+      context.handle(
+        _createdAtIsoMeta,
+        createdAtIso.isAcceptableOrUnknown(
+          data['created_at_iso']!,
+          _createdAtIsoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtIsoMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('updated_at_local')) {
+      context.handle(
+        _updatedAtLocalMeta,
+        updatedAtLocal.isAcceptableOrUnknown(
+          data['updated_at_local']!,
+          _updatedAtLocalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtLocalMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalDefectComment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalDefectComment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      organizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_id'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}project_id'],
+      )!,
+      defectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}defect_id'],
+      )!,
+      authorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_id'],
+      ),
+      authorName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_name'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      mentionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mentions_json'],
+      )!,
+      internal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}internal'],
+      )!,
+      createdAtIso: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at_iso'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      updatedAtLocal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_local'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalDefectCommentsTable createAlias(String alias) {
+    return $LocalDefectCommentsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalDefectComment extends DataClass
+    implements Insertable<LocalDefectComment> {
+  final String id;
+  final String organizationId;
+  final String projectId;
+  final String defectId;
+  final String? authorId;
+  final String authorName;
+  final String body;
+  final String mentionsJson;
+  final bool internal;
+  final String createdAtIso;
+  final String syncStatus;
+  final int updatedAtLocal;
+  const LocalDefectComment({
+    required this.id,
+    required this.organizationId,
+    required this.projectId,
+    required this.defectId,
+    this.authorId,
+    required this.authorName,
+    required this.body,
+    required this.mentionsJson,
+    required this.internal,
+    required this.createdAtIso,
+    required this.syncStatus,
+    required this.updatedAtLocal,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['organization_id'] = Variable<String>(organizationId);
+    map['project_id'] = Variable<String>(projectId);
+    map['defect_id'] = Variable<String>(defectId);
+    if (!nullToAbsent || authorId != null) {
+      map['author_id'] = Variable<String>(authorId);
+    }
+    map['author_name'] = Variable<String>(authorName);
+    map['body'] = Variable<String>(body);
+    map['mentions_json'] = Variable<String>(mentionsJson);
+    map['internal'] = Variable<bool>(internal);
+    map['created_at_iso'] = Variable<String>(createdAtIso);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['updated_at_local'] = Variable<int>(updatedAtLocal);
+    return map;
+  }
+
+  LocalDefectCommentsCompanion toCompanion(bool nullToAbsent) {
+    return LocalDefectCommentsCompanion(
+      id: Value(id),
+      organizationId: Value(organizationId),
+      projectId: Value(projectId),
+      defectId: Value(defectId),
+      authorId: authorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(authorId),
+      authorName: Value(authorName),
+      body: Value(body),
+      mentionsJson: Value(mentionsJson),
+      internal: Value(internal),
+      createdAtIso: Value(createdAtIso),
+      syncStatus: Value(syncStatus),
+      updatedAtLocal: Value(updatedAtLocal),
+    );
+  }
+
+  factory LocalDefectComment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalDefectComment(
+      id: serializer.fromJson<String>(json['id']),
+      organizationId: serializer.fromJson<String>(json['organizationId']),
+      projectId: serializer.fromJson<String>(json['projectId']),
+      defectId: serializer.fromJson<String>(json['defectId']),
+      authorId: serializer.fromJson<String?>(json['authorId']),
+      authorName: serializer.fromJson<String>(json['authorName']),
+      body: serializer.fromJson<String>(json['body']),
+      mentionsJson: serializer.fromJson<String>(json['mentionsJson']),
+      internal: serializer.fromJson<bool>(json['internal']),
+      createdAtIso: serializer.fromJson<String>(json['createdAtIso']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      updatedAtLocal: serializer.fromJson<int>(json['updatedAtLocal']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'organizationId': serializer.toJson<String>(organizationId),
+      'projectId': serializer.toJson<String>(projectId),
+      'defectId': serializer.toJson<String>(defectId),
+      'authorId': serializer.toJson<String?>(authorId),
+      'authorName': serializer.toJson<String>(authorName),
+      'body': serializer.toJson<String>(body),
+      'mentionsJson': serializer.toJson<String>(mentionsJson),
+      'internal': serializer.toJson<bool>(internal),
+      'createdAtIso': serializer.toJson<String>(createdAtIso),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'updatedAtLocal': serializer.toJson<int>(updatedAtLocal),
+    };
+  }
+
+  LocalDefectComment copyWith({
+    String? id,
+    String? organizationId,
+    String? projectId,
+    String? defectId,
+    Value<String?> authorId = const Value.absent(),
+    String? authorName,
+    String? body,
+    String? mentionsJson,
+    bool? internal,
+    String? createdAtIso,
+    String? syncStatus,
+    int? updatedAtLocal,
+  }) => LocalDefectComment(
+    id: id ?? this.id,
+    organizationId: organizationId ?? this.organizationId,
+    projectId: projectId ?? this.projectId,
+    defectId: defectId ?? this.defectId,
+    authorId: authorId.present ? authorId.value : this.authorId,
+    authorName: authorName ?? this.authorName,
+    body: body ?? this.body,
+    mentionsJson: mentionsJson ?? this.mentionsJson,
+    internal: internal ?? this.internal,
+    createdAtIso: createdAtIso ?? this.createdAtIso,
+    syncStatus: syncStatus ?? this.syncStatus,
+    updatedAtLocal: updatedAtLocal ?? this.updatedAtLocal,
+  );
+  LocalDefectComment copyWithCompanion(LocalDefectCommentsCompanion data) {
+    return LocalDefectComment(
+      id: data.id.present ? data.id.value : this.id,
+      organizationId: data.organizationId.present
+          ? data.organizationId.value
+          : this.organizationId,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      defectId: data.defectId.present ? data.defectId.value : this.defectId,
+      authorId: data.authorId.present ? data.authorId.value : this.authorId,
+      authorName: data.authorName.present
+          ? data.authorName.value
+          : this.authorName,
+      body: data.body.present ? data.body.value : this.body,
+      mentionsJson: data.mentionsJson.present
+          ? data.mentionsJson.value
+          : this.mentionsJson,
+      internal: data.internal.present ? data.internal.value : this.internal,
+      createdAtIso: data.createdAtIso.present
+          ? data.createdAtIso.value
+          : this.createdAtIso,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      updatedAtLocal: data.updatedAtLocal.present
+          ? data.updatedAtLocal.value
+          : this.updatedAtLocal,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalDefectComment(')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('projectId: $projectId, ')
+          ..write('defectId: $defectId, ')
+          ..write('authorId: $authorId, ')
+          ..write('authorName: $authorName, ')
+          ..write('body: $body, ')
+          ..write('mentionsJson: $mentionsJson, ')
+          ..write('internal: $internal, ')
+          ..write('createdAtIso: $createdAtIso, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('updatedAtLocal: $updatedAtLocal')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    organizationId,
+    projectId,
+    defectId,
+    authorId,
+    authorName,
+    body,
+    mentionsJson,
+    internal,
+    createdAtIso,
+    syncStatus,
+    updatedAtLocal,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalDefectComment &&
+          other.id == this.id &&
+          other.organizationId == this.organizationId &&
+          other.projectId == this.projectId &&
+          other.defectId == this.defectId &&
+          other.authorId == this.authorId &&
+          other.authorName == this.authorName &&
+          other.body == this.body &&
+          other.mentionsJson == this.mentionsJson &&
+          other.internal == this.internal &&
+          other.createdAtIso == this.createdAtIso &&
+          other.syncStatus == this.syncStatus &&
+          other.updatedAtLocal == this.updatedAtLocal);
+}
+
+class LocalDefectCommentsCompanion extends UpdateCompanion<LocalDefectComment> {
+  final Value<String> id;
+  final Value<String> organizationId;
+  final Value<String> projectId;
+  final Value<String> defectId;
+  final Value<String?> authorId;
+  final Value<String> authorName;
+  final Value<String> body;
+  final Value<String> mentionsJson;
+  final Value<bool> internal;
+  final Value<String> createdAtIso;
+  final Value<String> syncStatus;
+  final Value<int> updatedAtLocal;
+  final Value<int> rowid;
+  const LocalDefectCommentsCompanion({
+    this.id = const Value.absent(),
+    this.organizationId = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.defectId = const Value.absent(),
+    this.authorId = const Value.absent(),
+    this.authorName = const Value.absent(),
+    this.body = const Value.absent(),
+    this.mentionsJson = const Value.absent(),
+    this.internal = const Value.absent(),
+    this.createdAtIso = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.updatedAtLocal = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalDefectCommentsCompanion.insert({
+    required String id,
+    required String organizationId,
+    required String projectId,
+    required String defectId,
+    this.authorId = const Value.absent(),
+    required String authorName,
+    required String body,
+    this.mentionsJson = const Value.absent(),
+    this.internal = const Value.absent(),
+    required String createdAtIso,
+    this.syncStatus = const Value.absent(),
+    required int updatedAtLocal,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       organizationId = Value(organizationId),
+       projectId = Value(projectId),
+       defectId = Value(defectId),
+       authorName = Value(authorName),
+       body = Value(body),
+       createdAtIso = Value(createdAtIso),
+       updatedAtLocal = Value(updatedAtLocal);
+  static Insertable<LocalDefectComment> custom({
+    Expression<String>? id,
+    Expression<String>? organizationId,
+    Expression<String>? projectId,
+    Expression<String>? defectId,
+    Expression<String>? authorId,
+    Expression<String>? authorName,
+    Expression<String>? body,
+    Expression<String>? mentionsJson,
+    Expression<bool>? internal,
+    Expression<String>? createdAtIso,
+    Expression<String>? syncStatus,
+    Expression<int>? updatedAtLocal,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (organizationId != null) 'organization_id': organizationId,
+      if (projectId != null) 'project_id': projectId,
+      if (defectId != null) 'defect_id': defectId,
+      if (authorId != null) 'author_id': authorId,
+      if (authorName != null) 'author_name': authorName,
+      if (body != null) 'body': body,
+      if (mentionsJson != null) 'mentions_json': mentionsJson,
+      if (internal != null) 'internal': internal,
+      if (createdAtIso != null) 'created_at_iso': createdAtIso,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (updatedAtLocal != null) 'updated_at_local': updatedAtLocal,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalDefectCommentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? organizationId,
+    Value<String>? projectId,
+    Value<String>? defectId,
+    Value<String?>? authorId,
+    Value<String>? authorName,
+    Value<String>? body,
+    Value<String>? mentionsJson,
+    Value<bool>? internal,
+    Value<String>? createdAtIso,
+    Value<String>? syncStatus,
+    Value<int>? updatedAtLocal,
+    Value<int>? rowid,
+  }) {
+    return LocalDefectCommentsCompanion(
+      id: id ?? this.id,
+      organizationId: organizationId ?? this.organizationId,
+      projectId: projectId ?? this.projectId,
+      defectId: defectId ?? this.defectId,
+      authorId: authorId ?? this.authorId,
+      authorName: authorName ?? this.authorName,
+      body: body ?? this.body,
+      mentionsJson: mentionsJson ?? this.mentionsJson,
+      internal: internal ?? this.internal,
+      createdAtIso: createdAtIso ?? this.createdAtIso,
+      syncStatus: syncStatus ?? this.syncStatus,
+      updatedAtLocal: updatedAtLocal ?? this.updatedAtLocal,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (organizationId.present) {
+      map['organization_id'] = Variable<String>(organizationId.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<String>(projectId.value);
+    }
+    if (defectId.present) {
+      map['defect_id'] = Variable<String>(defectId.value);
+    }
+    if (authorId.present) {
+      map['author_id'] = Variable<String>(authorId.value);
+    }
+    if (authorName.present) {
+      map['author_name'] = Variable<String>(authorName.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (mentionsJson.present) {
+      map['mentions_json'] = Variable<String>(mentionsJson.value);
+    }
+    if (internal.present) {
+      map['internal'] = Variable<bool>(internal.value);
+    }
+    if (createdAtIso.present) {
+      map['created_at_iso'] = Variable<String>(createdAtIso.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (updatedAtLocal.present) {
+      map['updated_at_local'] = Variable<int>(updatedAtLocal.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalDefectCommentsCompanion(')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('projectId: $projectId, ')
+          ..write('defectId: $defectId, ')
+          ..write('authorId: $authorId, ')
+          ..write('authorName: $authorName, ')
+          ..write('body: $body, ')
+          ..write('mentionsJson: $mentionsJson, ')
+          ..write('internal: $internal, ')
+          ..write('createdAtIso: $createdAtIso, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('updatedAtLocal: $updatedAtLocal, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedNotificationsTable extends CachedNotifications
+    with TableInfo<$CachedNotificationsTable, CachedNotification> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedNotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _organizationIdMeta = const VerificationMeta(
+    'organizationId',
+  );
+  @override
+  late final GeneratedColumn<String> organizationId = GeneratedColumn<String>(
+    'organization_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resourceTypeMeta = const VerificationMeta(
+    'resourceType',
+  );
+  @override
+  late final GeneratedColumn<String> resourceType = GeneratedColumn<String>(
+    'resource_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _resourceIdMeta = const VerificationMeta(
+    'resourceId',
+  );
+  @override
+  late final GeneratedColumn<String> resourceId = GeneratedColumn<String>(
+    'resource_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
+  @override
+  late final GeneratedColumn<String> readAt = GeneratedColumn<String>(
+    'read_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtIsoMeta = const VerificationMeta(
+    'createdAtIso',
+  );
+  @override
+  late final GeneratedColumn<String> createdAtIso = GeneratedColumn<String>(
+    'created_at_iso',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtLocalMeta = const VerificationMeta(
+    'updatedAtLocal',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtLocal = GeneratedColumn<int>(
+    'updated_at_local',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    organizationId,
+    type,
+    title,
+    body,
+    resourceType,
+    resourceId,
+    readAt,
+    createdAtIso,
+    updatedAtLocal,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_notifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedNotification> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('organization_id')) {
+      context.handle(
+        _organizationIdMeta,
+        organizationId.isAcceptableOrUnknown(
+          data['organization_id']!,
+          _organizationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_organizationIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('resource_type')) {
+      context.handle(
+        _resourceTypeMeta,
+        resourceType.isAcceptableOrUnknown(
+          data['resource_type']!,
+          _resourceTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('resource_id')) {
+      context.handle(
+        _resourceIdMeta,
+        resourceId.isAcceptableOrUnknown(data['resource_id']!, _resourceIdMeta),
+      );
+    }
+    if (data.containsKey('read_at')) {
+      context.handle(
+        _readAtMeta,
+        readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta),
+      );
+    }
+    if (data.containsKey('created_at_iso')) {
+      context.handle(
+        _createdAtIsoMeta,
+        createdAtIso.isAcceptableOrUnknown(
+          data['created_at_iso']!,
+          _createdAtIsoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtIsoMeta);
+    }
+    if (data.containsKey('updated_at_local')) {
+      context.handle(
+        _updatedAtLocalMeta,
+        updatedAtLocal.isAcceptableOrUnknown(
+          data['updated_at_local']!,
+          _updatedAtLocalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtLocalMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedNotification map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedNotification(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      organizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      resourceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resource_type'],
+      ),
+      resourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resource_id'],
+      ),
+      readAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}read_at'],
+      ),
+      createdAtIso: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at_iso'],
+      )!,
+      updatedAtLocal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_local'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedNotificationsTable createAlias(String alias) {
+    return $CachedNotificationsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedNotification extends DataClass
+    implements Insertable<CachedNotification> {
+  final String id;
+  final String organizationId;
+  final String type;
+  final String title;
+  final String body;
+  final String? resourceType;
+  final String? resourceId;
+  final String? readAt;
+  final String createdAtIso;
+  final int updatedAtLocal;
+  const CachedNotification({
+    required this.id,
+    required this.organizationId,
+    required this.type,
+    required this.title,
+    required this.body,
+    this.resourceType,
+    this.resourceId,
+    this.readAt,
+    required this.createdAtIso,
+    required this.updatedAtLocal,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['organization_id'] = Variable<String>(organizationId);
+    map['type'] = Variable<String>(type);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    if (!nullToAbsent || resourceType != null) {
+      map['resource_type'] = Variable<String>(resourceType);
+    }
+    if (!nullToAbsent || resourceId != null) {
+      map['resource_id'] = Variable<String>(resourceId);
+    }
+    if (!nullToAbsent || readAt != null) {
+      map['read_at'] = Variable<String>(readAt);
+    }
+    map['created_at_iso'] = Variable<String>(createdAtIso);
+    map['updated_at_local'] = Variable<int>(updatedAtLocal);
+    return map;
+  }
+
+  CachedNotificationsCompanion toCompanion(bool nullToAbsent) {
+    return CachedNotificationsCompanion(
+      id: Value(id),
+      organizationId: Value(organizationId),
+      type: Value(type),
+      title: Value(title),
+      body: Value(body),
+      resourceType: resourceType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resourceType),
+      resourceId: resourceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resourceId),
+      readAt: readAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(readAt),
+      createdAtIso: Value(createdAtIso),
+      updatedAtLocal: Value(updatedAtLocal),
+    );
+  }
+
+  factory CachedNotification.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedNotification(
+      id: serializer.fromJson<String>(json['id']),
+      organizationId: serializer.fromJson<String>(json['organizationId']),
+      type: serializer.fromJson<String>(json['type']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      resourceType: serializer.fromJson<String?>(json['resourceType']),
+      resourceId: serializer.fromJson<String?>(json['resourceId']),
+      readAt: serializer.fromJson<String?>(json['readAt']),
+      createdAtIso: serializer.fromJson<String>(json['createdAtIso']),
+      updatedAtLocal: serializer.fromJson<int>(json['updatedAtLocal']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'organizationId': serializer.toJson<String>(organizationId),
+      'type': serializer.toJson<String>(type),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'resourceType': serializer.toJson<String?>(resourceType),
+      'resourceId': serializer.toJson<String?>(resourceId),
+      'readAt': serializer.toJson<String?>(readAt),
+      'createdAtIso': serializer.toJson<String>(createdAtIso),
+      'updatedAtLocal': serializer.toJson<int>(updatedAtLocal),
+    };
+  }
+
+  CachedNotification copyWith({
+    String? id,
+    String? organizationId,
+    String? type,
+    String? title,
+    String? body,
+    Value<String?> resourceType = const Value.absent(),
+    Value<String?> resourceId = const Value.absent(),
+    Value<String?> readAt = const Value.absent(),
+    String? createdAtIso,
+    int? updatedAtLocal,
+  }) => CachedNotification(
+    id: id ?? this.id,
+    organizationId: organizationId ?? this.organizationId,
+    type: type ?? this.type,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    resourceType: resourceType.present ? resourceType.value : this.resourceType,
+    resourceId: resourceId.present ? resourceId.value : this.resourceId,
+    readAt: readAt.present ? readAt.value : this.readAt,
+    createdAtIso: createdAtIso ?? this.createdAtIso,
+    updatedAtLocal: updatedAtLocal ?? this.updatedAtLocal,
+  );
+  CachedNotification copyWithCompanion(CachedNotificationsCompanion data) {
+    return CachedNotification(
+      id: data.id.present ? data.id.value : this.id,
+      organizationId: data.organizationId.present
+          ? data.organizationId.value
+          : this.organizationId,
+      type: data.type.present ? data.type.value : this.type,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      resourceType: data.resourceType.present
+          ? data.resourceType.value
+          : this.resourceType,
+      resourceId: data.resourceId.present
+          ? data.resourceId.value
+          : this.resourceId,
+      readAt: data.readAt.present ? data.readAt.value : this.readAt,
+      createdAtIso: data.createdAtIso.present
+          ? data.createdAtIso.value
+          : this.createdAtIso,
+      updatedAtLocal: data.updatedAtLocal.present
+          ? data.updatedAtLocal.value
+          : this.updatedAtLocal,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedNotification(')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('resourceType: $resourceType, ')
+          ..write('resourceId: $resourceId, ')
+          ..write('readAt: $readAt, ')
+          ..write('createdAtIso: $createdAtIso, ')
+          ..write('updatedAtLocal: $updatedAtLocal')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    organizationId,
+    type,
+    title,
+    body,
+    resourceType,
+    resourceId,
+    readAt,
+    createdAtIso,
+    updatedAtLocal,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedNotification &&
+          other.id == this.id &&
+          other.organizationId == this.organizationId &&
+          other.type == this.type &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.resourceType == this.resourceType &&
+          other.resourceId == this.resourceId &&
+          other.readAt == this.readAt &&
+          other.createdAtIso == this.createdAtIso &&
+          other.updatedAtLocal == this.updatedAtLocal);
+}
+
+class CachedNotificationsCompanion extends UpdateCompanion<CachedNotification> {
+  final Value<String> id;
+  final Value<String> organizationId;
+  final Value<String> type;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String?> resourceType;
+  final Value<String?> resourceId;
+  final Value<String?> readAt;
+  final Value<String> createdAtIso;
+  final Value<int> updatedAtLocal;
+  final Value<int> rowid;
+  const CachedNotificationsCompanion({
+    this.id = const Value.absent(),
+    this.organizationId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.resourceType = const Value.absent(),
+    this.resourceId = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.createdAtIso = const Value.absent(),
+    this.updatedAtLocal = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedNotificationsCompanion.insert({
+    required String id,
+    required String organizationId,
+    required String type,
+    required String title,
+    required String body,
+    this.resourceType = const Value.absent(),
+    this.resourceId = const Value.absent(),
+    this.readAt = const Value.absent(),
+    required String createdAtIso,
+    required int updatedAtLocal,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       organizationId = Value(organizationId),
+       type = Value(type),
+       title = Value(title),
+       body = Value(body),
+       createdAtIso = Value(createdAtIso),
+       updatedAtLocal = Value(updatedAtLocal);
+  static Insertable<CachedNotification> custom({
+    Expression<String>? id,
+    Expression<String>? organizationId,
+    Expression<String>? type,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? resourceType,
+    Expression<String>? resourceId,
+    Expression<String>? readAt,
+    Expression<String>? createdAtIso,
+    Expression<int>? updatedAtLocal,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (organizationId != null) 'organization_id': organizationId,
+      if (type != null) 'type': type,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (resourceType != null) 'resource_type': resourceType,
+      if (resourceId != null) 'resource_id': resourceId,
+      if (readAt != null) 'read_at': readAt,
+      if (createdAtIso != null) 'created_at_iso': createdAtIso,
+      if (updatedAtLocal != null) 'updated_at_local': updatedAtLocal,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedNotificationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? organizationId,
+    Value<String>? type,
+    Value<String>? title,
+    Value<String>? body,
+    Value<String?>? resourceType,
+    Value<String?>? resourceId,
+    Value<String?>? readAt,
+    Value<String>? createdAtIso,
+    Value<int>? updatedAtLocal,
+    Value<int>? rowid,
+  }) {
+    return CachedNotificationsCompanion(
+      id: id ?? this.id,
+      organizationId: organizationId ?? this.organizationId,
+      type: type ?? this.type,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      resourceType: resourceType ?? this.resourceType,
+      resourceId: resourceId ?? this.resourceId,
+      readAt: readAt ?? this.readAt,
+      createdAtIso: createdAtIso ?? this.createdAtIso,
+      updatedAtLocal: updatedAtLocal ?? this.updatedAtLocal,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (organizationId.present) {
+      map['organization_id'] = Variable<String>(organizationId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (resourceType.present) {
+      map['resource_type'] = Variable<String>(resourceType.value);
+    }
+    if (resourceId.present) {
+      map['resource_id'] = Variable<String>(resourceId.value);
+    }
+    if (readAt.present) {
+      map['read_at'] = Variable<String>(readAt.value);
+    }
+    if (createdAtIso.present) {
+      map['created_at_iso'] = Variable<String>(createdAtIso.value);
+    }
+    if (updatedAtLocal.present) {
+      map['updated_at_local'] = Variable<int>(updatedAtLocal.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedNotificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('resourceType: $resourceType, ')
+          ..write('resourceId: $resourceId, ')
+          ..write('readAt: $readAt, ')
+          ..write('createdAtIso: $createdAtIso, ')
           ..write('updatedAtLocal: $updatedAtLocal, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -9593,6 +12635,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalChecklistResponsesTable(this);
   late final $LocalDefectsTable localDefects = $LocalDefectsTable(this);
   late final $LocalEvidenceTable localEvidence = $LocalEvidenceTable(this);
+  late final $CachedFloorPlansTable cachedFloorPlans = $CachedFloorPlansTable(
+    this,
+  );
+  late final $LocalDefectMarkersTable localDefectMarkers =
+      $LocalDefectMarkersTable(this);
+  late final $LocalDefectCommentsTable localDefectComments =
+      $LocalDefectCommentsTable(this);
+  late final $CachedNotificationsTable cachedNotifications =
+      $CachedNotificationsTable(this);
   late final Index idxSyncOpsStatusNext = Index(
     'idx_sync_ops_status_next',
     'CREATE INDEX idx_sync_ops_status_next ON sync_operations (status, next_attempt_at)',
@@ -9620,6 +12671,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localChecklistResponses,
     localDefects,
     localEvidence,
+    cachedFloorPlans,
+    localDefectMarkers,
+    localDefectComments,
+    cachedNotifications,
     idxSyncOpsStatusNext,
     idxSyncOpsEntity,
   ];
@@ -9640,6 +12695,7 @@ typedef $$SyncOperationsTableCreateCompanionBuilder =
       Value<int?> leaseUntil,
       Value<String?> lastErrorCode,
       Value<String?> lastErrorMessage,
+      Value<String?> serverSnapshotJson,
       required int createdAt,
       Value<int> rowid,
     });
@@ -9658,6 +12714,7 @@ typedef $$SyncOperationsTableUpdateCompanionBuilder =
       Value<int?> leaseUntil,
       Value<String?> lastErrorCode,
       Value<String?> lastErrorMessage,
+      Value<String?> serverSnapshotJson,
       Value<int> createdAt,
       Value<int> rowid,
     });
@@ -9733,6 +12790,11 @@ class $$SyncOperationsTableFilterComposer
 
   ColumnFilters<String> get lastErrorMessage => $composableBuilder(
     column: $table.lastErrorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverSnapshotJson => $composableBuilder(
+    column: $table.serverSnapshotJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9816,6 +12878,11 @@ class $$SyncOperationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverSnapshotJson => $composableBuilder(
+    column: $table.serverSnapshotJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9882,6 +12949,11 @@ class $$SyncOperationsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get serverSnapshotJson => $composableBuilder(
+    column: $table.serverSnapshotJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -9932,6 +13004,7 @@ class $$SyncOperationsTableTableManager
                 Value<int?> leaseUntil = const Value.absent(),
                 Value<String?> lastErrorCode = const Value.absent(),
                 Value<String?> lastErrorMessage = const Value.absent(),
+                Value<String?> serverSnapshotJson = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOperationsCompanion(
@@ -9948,6 +13021,7 @@ class $$SyncOperationsTableTableManager
                 leaseUntil: leaseUntil,
                 lastErrorCode: lastErrorCode,
                 lastErrorMessage: lastErrorMessage,
+                serverSnapshotJson: serverSnapshotJson,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -9966,6 +13040,7 @@ class $$SyncOperationsTableTableManager
                 Value<int?> leaseUntil = const Value.absent(),
                 Value<String?> lastErrorCode = const Value.absent(),
                 Value<String?> lastErrorMessage = const Value.absent(),
+                Value<String?> serverSnapshotJson = const Value.absent(),
                 required int createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => SyncOperationsCompanion.insert(
@@ -9982,6 +13057,7 @@ class $$SyncOperationsTableTableManager
                 leaseUntil: leaseUntil,
                 lastErrorCode: lastErrorCode,
                 lastErrorMessage: lastErrorMessage,
+                serverSnapshotJson: serverSnapshotJson,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -10016,8 +13092,10 @@ typedef $$FileBlobsTableCreateCompanionBuilder =
       required String originalPath,
       Value<String?> uploadPath,
       required String sha256,
+      Value<String?> uploadSha256,
       required int sizeBytes,
       required String mimeType,
+      Value<bool> preserveOriginal,
       required String state,
       Value<int?> cleanupAfter,
       Value<int> rowid,
@@ -10028,8 +13106,10 @@ typedef $$FileBlobsTableUpdateCompanionBuilder =
       Value<String> originalPath,
       Value<String?> uploadPath,
       Value<String> sha256,
+      Value<String?> uploadSha256,
       Value<int> sizeBytes,
       Value<String> mimeType,
+      Value<bool> preserveOriginal,
       Value<String> state,
       Value<int?> cleanupAfter,
       Value<int> rowid,
@@ -10064,6 +13144,11 @@ class $$FileBlobsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get uploadSha256 => $composableBuilder(
+    column: $table.uploadSha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get sizeBytes => $composableBuilder(
     column: $table.sizeBytes,
     builder: (column) => ColumnFilters(column),
@@ -10071,6 +13156,11 @@ class $$FileBlobsTableFilterComposer
 
   ColumnFilters<String> get mimeType => $composableBuilder(
     column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get preserveOriginal => $composableBuilder(
+    column: $table.preserveOriginal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10114,6 +13204,11 @@ class $$FileBlobsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get uploadSha256 => $composableBuilder(
+    column: $table.uploadSha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get sizeBytes => $composableBuilder(
     column: $table.sizeBytes,
     builder: (column) => ColumnOrderings(column),
@@ -10121,6 +13216,11 @@ class $$FileBlobsTableOrderingComposer
 
   ColumnOrderings<String> get mimeType => $composableBuilder(
     column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get preserveOriginal => $composableBuilder(
+    column: $table.preserveOriginal,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -10160,11 +13260,21 @@ class $$FileBlobsTableAnnotationComposer
   GeneratedColumn<String> get sha256 =>
       $composableBuilder(column: $table.sha256, builder: (column) => column);
 
+  GeneratedColumn<String> get uploadSha256 => $composableBuilder(
+    column: $table.uploadSha256,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get sizeBytes =>
       $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
 
   GeneratedColumn<String> get mimeType =>
       $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<bool> get preserveOriginal => $composableBuilder(
+    column: $table.preserveOriginal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get state =>
       $composableBuilder(column: $table.state, builder: (column) => column);
@@ -10207,8 +13317,10 @@ class $$FileBlobsTableTableManager
                 Value<String> originalPath = const Value.absent(),
                 Value<String?> uploadPath = const Value.absent(),
                 Value<String> sha256 = const Value.absent(),
+                Value<String?> uploadSha256 = const Value.absent(),
                 Value<int> sizeBytes = const Value.absent(),
                 Value<String> mimeType = const Value.absent(),
+                Value<bool> preserveOriginal = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<int?> cleanupAfter = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10217,8 +13329,10 @@ class $$FileBlobsTableTableManager
                 originalPath: originalPath,
                 uploadPath: uploadPath,
                 sha256: sha256,
+                uploadSha256: uploadSha256,
                 sizeBytes: sizeBytes,
                 mimeType: mimeType,
+                preserveOriginal: preserveOriginal,
                 state: state,
                 cleanupAfter: cleanupAfter,
                 rowid: rowid,
@@ -10229,8 +13343,10 @@ class $$FileBlobsTableTableManager
                 required String originalPath,
                 Value<String?> uploadPath = const Value.absent(),
                 required String sha256,
+                Value<String?> uploadSha256 = const Value.absent(),
                 required int sizeBytes,
                 required String mimeType,
+                Value<bool> preserveOriginal = const Value.absent(),
                 required String state,
                 Value<int?> cleanupAfter = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10239,8 +13355,10 @@ class $$FileBlobsTableTableManager
                 originalPath: originalPath,
                 uploadPath: uploadPath,
                 sha256: sha256,
+                uploadSha256: uploadSha256,
                 sizeBytes: sizeBytes,
                 mimeType: mimeType,
+                preserveOriginal: preserveOriginal,
                 state: state,
                 cleanupAfter: cleanupAfter,
                 rowid: rowid,
@@ -12310,6 +15428,7 @@ typedef $$LocalInspectionsTableCreateCompanionBuilder =
       required String templateVersionId,
       Value<String?> inspectorId,
       Value<String> inspectionType,
+      Value<String?> parentInspectionId,
       required String status,
       Value<String?> scheduledFor,
       Value<String?> startedAt,
@@ -12334,6 +15453,7 @@ typedef $$LocalInspectionsTableUpdateCompanionBuilder =
       Value<String> templateVersionId,
       Value<String?> inspectorId,
       Value<String> inspectionType,
+      Value<String?> parentInspectionId,
       Value<String> status,
       Value<String?> scheduledFor,
       Value<String?> startedAt,
@@ -12403,6 +15523,11 @@ class $$LocalInspectionsTableFilterComposer
 
   ColumnFilters<String> get inspectionType => $composableBuilder(
     column: $table.inspectionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentInspectionId => $composableBuilder(
+    column: $table.parentInspectionId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12516,6 +15641,11 @@ class $$LocalInspectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get parentInspectionId => $composableBuilder(
+    column: $table.parentInspectionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -12618,6 +15748,11 @@ class $$LocalInspectionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get parentInspectionId => $composableBuilder(
+    column: $table.parentInspectionId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -12710,6 +15845,7 @@ class $$LocalInspectionsTableTableManager
                 Value<String> templateVersionId = const Value.absent(),
                 Value<String?> inspectorId = const Value.absent(),
                 Value<String> inspectionType = const Value.absent(),
+                Value<String?> parentInspectionId = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> scheduledFor = const Value.absent(),
                 Value<String?> startedAt = const Value.absent(),
@@ -12732,6 +15868,7 @@ class $$LocalInspectionsTableTableManager
                 templateVersionId: templateVersionId,
                 inspectorId: inspectorId,
                 inspectionType: inspectionType,
+                parentInspectionId: parentInspectionId,
                 status: status,
                 scheduledFor: scheduledFor,
                 startedAt: startedAt,
@@ -12756,6 +15893,7 @@ class $$LocalInspectionsTableTableManager
                 required String templateVersionId,
                 Value<String?> inspectorId = const Value.absent(),
                 Value<String> inspectionType = const Value.absent(),
+                Value<String?> parentInspectionId = const Value.absent(),
                 required String status,
                 Value<String?> scheduledFor = const Value.absent(),
                 Value<String?> startedAt = const Value.absent(),
@@ -12778,6 +15916,7 @@ class $$LocalInspectionsTableTableManager
                 templateVersionId: templateVersionId,
                 inspectorId: inspectorId,
                 inspectionType: inspectionType,
+                parentInspectionId: parentInspectionId,
                 status: status,
                 scheduledFor: scheduledFor,
                 startedAt: startedAt,
@@ -13824,6 +16963,13 @@ typedef $$LocalEvidenceTableCreateCompanionBuilder =
       Value<String?> displayUrl,
       Value<String?> sha256,
       Value<String?> deviceCapturedAt,
+      Value<String?> serverReceivedAt,
+      Value<double?> gpsLat,
+      Value<double?> gpsLng,
+      Value<double?> gpsAccuracyMeters,
+      Value<String?> deviceModel,
+      Value<String?> annotationsJson,
+      Value<int> annotationsVersion,
       Value<String?> voidedAt,
       Value<String?> voidReason,
       Value<String> syncStatus,
@@ -13844,6 +16990,13 @@ typedef $$LocalEvidenceTableUpdateCompanionBuilder =
       Value<String?> displayUrl,
       Value<String?> sha256,
       Value<String?> deviceCapturedAt,
+      Value<String?> serverReceivedAt,
+      Value<double?> gpsLat,
+      Value<double?> gpsLng,
+      Value<double?> gpsAccuracyMeters,
+      Value<String?> deviceModel,
+      Value<String?> annotationsJson,
+      Value<int> annotationsVersion,
       Value<String?> voidedAt,
       Value<String?> voidReason,
       Value<String> syncStatus,
@@ -13917,6 +17070,41 @@ class $$LocalEvidenceTableFilterComposer
 
   ColumnFilters<String> get deviceCapturedAt => $composableBuilder(
     column: $table.deviceCapturedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverReceivedAt => $composableBuilder(
+    column: $table.serverReceivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gpsLat => $composableBuilder(
+    column: $table.gpsLat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gpsLng => $composableBuilder(
+    column: $table.gpsLng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gpsAccuracyMeters => $composableBuilder(
+    column: $table.gpsAccuracyMeters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceModel => $composableBuilder(
+    column: $table.deviceModel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get annotationsJson => $composableBuilder(
+    column: $table.annotationsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get annotationsVersion => $composableBuilder(
+    column: $table.annotationsVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14010,6 +17198,41 @@ class $$LocalEvidenceTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverReceivedAt => $composableBuilder(
+    column: $table.serverReceivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gpsLat => $composableBuilder(
+    column: $table.gpsLat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gpsLng => $composableBuilder(
+    column: $table.gpsLng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gpsAccuracyMeters => $composableBuilder(
+    column: $table.gpsAccuracyMeters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceModel => $composableBuilder(
+    column: $table.deviceModel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get annotationsJson => $composableBuilder(
+    column: $table.annotationsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get annotationsVersion => $composableBuilder(
+    column: $table.annotationsVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get voidedAt => $composableBuilder(
     column: $table.voidedAt,
     builder: (column) => ColumnOrderings(column),
@@ -14086,6 +17309,37 @@ class $$LocalEvidenceTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get serverReceivedAt => $composableBuilder(
+    column: $table.serverReceivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get gpsLat =>
+      $composableBuilder(column: $table.gpsLat, builder: (column) => column);
+
+  GeneratedColumn<double> get gpsLng =>
+      $composableBuilder(column: $table.gpsLng, builder: (column) => column);
+
+  GeneratedColumn<double> get gpsAccuracyMeters => $composableBuilder(
+    column: $table.gpsAccuracyMeters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceModel => $composableBuilder(
+    column: $table.deviceModel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get annotationsJson => $composableBuilder(
+    column: $table.annotationsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get annotationsVersion => $composableBuilder(
+    column: $table.annotationsVersion,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get voidedAt =>
       $composableBuilder(column: $table.voidedAt, builder: (column) => column);
 
@@ -14152,6 +17406,13 @@ class $$LocalEvidenceTableTableManager
                 Value<String?> displayUrl = const Value.absent(),
                 Value<String?> sha256 = const Value.absent(),
                 Value<String?> deviceCapturedAt = const Value.absent(),
+                Value<String?> serverReceivedAt = const Value.absent(),
+                Value<double?> gpsLat = const Value.absent(),
+                Value<double?> gpsLng = const Value.absent(),
+                Value<double?> gpsAccuracyMeters = const Value.absent(),
+                Value<String?> deviceModel = const Value.absent(),
+                Value<String?> annotationsJson = const Value.absent(),
+                Value<int> annotationsVersion = const Value.absent(),
                 Value<String?> voidedAt = const Value.absent(),
                 Value<String?> voidReason = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -14170,6 +17431,13 @@ class $$LocalEvidenceTableTableManager
                 displayUrl: displayUrl,
                 sha256: sha256,
                 deviceCapturedAt: deviceCapturedAt,
+                serverReceivedAt: serverReceivedAt,
+                gpsLat: gpsLat,
+                gpsLng: gpsLng,
+                gpsAccuracyMeters: gpsAccuracyMeters,
+                deviceModel: deviceModel,
+                annotationsJson: annotationsJson,
+                annotationsVersion: annotationsVersion,
                 voidedAt: voidedAt,
                 voidReason: voidReason,
                 syncStatus: syncStatus,
@@ -14190,6 +17458,13 @@ class $$LocalEvidenceTableTableManager
                 Value<String?> displayUrl = const Value.absent(),
                 Value<String?> sha256 = const Value.absent(),
                 Value<String?> deviceCapturedAt = const Value.absent(),
+                Value<String?> serverReceivedAt = const Value.absent(),
+                Value<double?> gpsLat = const Value.absent(),
+                Value<double?> gpsLng = const Value.absent(),
+                Value<double?> gpsAccuracyMeters = const Value.absent(),
+                Value<String?> deviceModel = const Value.absent(),
+                Value<String?> annotationsJson = const Value.absent(),
+                Value<int> annotationsVersion = const Value.absent(),
                 Value<String?> voidedAt = const Value.absent(),
                 Value<String?> voidReason = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -14208,6 +17483,13 @@ class $$LocalEvidenceTableTableManager
                 displayUrl: displayUrl,
                 sha256: sha256,
                 deviceCapturedAt: deviceCapturedAt,
+                serverReceivedAt: serverReceivedAt,
+                gpsLat: gpsLat,
+                gpsLng: gpsLng,
+                gpsAccuracyMeters: gpsAccuracyMeters,
+                deviceModel: deviceModel,
+                annotationsJson: annotationsJson,
+                annotationsVersion: annotationsVersion,
                 voidedAt: voidedAt,
                 voidReason: voidReason,
                 syncStatus: syncStatus,
@@ -14237,6 +17519,1254 @@ typedef $$LocalEvidenceTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $LocalEvidenceTable, LocalEvidenceData>,
       ),
       LocalEvidenceData,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedFloorPlansTableCreateCompanionBuilder =
+    CachedFloorPlansCompanion Function({
+      required String id,
+      required String organizationId,
+      required String projectId,
+      Value<String?> unitTypeId,
+      Value<String?> floorId,
+      required String name,
+      Value<String?> thumbUrl,
+      Value<String?> displayUrl,
+      Value<String?> localPath,
+      Value<int?> updatedAtServer,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedFloorPlansTableUpdateCompanionBuilder =
+    CachedFloorPlansCompanion Function({
+      Value<String> id,
+      Value<String> organizationId,
+      Value<String> projectId,
+      Value<String?> unitTypeId,
+      Value<String?> floorId,
+      Value<String> name,
+      Value<String?> thumbUrl,
+      Value<String?> displayUrl,
+      Value<String?> localPath,
+      Value<int?> updatedAtServer,
+      Value<int?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedFloorPlansTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedFloorPlansTable> {
+  $$CachedFloorPlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitTypeId => $composableBuilder(
+    column: $table.unitTypeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get floorId => $composableBuilder(
+    column: $table.floorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get thumbUrl => $composableBuilder(
+    column: $table.thumbUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayUrl => $composableBuilder(
+    column: $table.displayUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localPath => $composableBuilder(
+    column: $table.localPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtServer => $composableBuilder(
+    column: $table.updatedAtServer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedFloorPlansTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedFloorPlansTable> {
+  $$CachedFloorPlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitTypeId => $composableBuilder(
+    column: $table.unitTypeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get floorId => $composableBuilder(
+    column: $table.floorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get thumbUrl => $composableBuilder(
+    column: $table.thumbUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayUrl => $composableBuilder(
+    column: $table.displayUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localPath => $composableBuilder(
+    column: $table.localPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtServer => $composableBuilder(
+    column: $table.updatedAtServer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedFloorPlansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedFloorPlansTable> {
+  $$CachedFloorPlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumn<String> get unitTypeId => $composableBuilder(
+    column: $table.unitTypeId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get floorId =>
+      $composableBuilder(column: $table.floorId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get thumbUrl =>
+      $composableBuilder(column: $table.thumbUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get displayUrl => $composableBuilder(
+    column: $table.displayUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get localPath =>
+      $composableBuilder(column: $table.localPath, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtServer => $composableBuilder(
+    column: $table.updatedAtServer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$CachedFloorPlansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedFloorPlansTable,
+          CachedFloorPlan,
+          $$CachedFloorPlansTableFilterComposer,
+          $$CachedFloorPlansTableOrderingComposer,
+          $$CachedFloorPlansTableAnnotationComposer,
+          $$CachedFloorPlansTableCreateCompanionBuilder,
+          $$CachedFloorPlansTableUpdateCompanionBuilder,
+          (
+            CachedFloorPlan,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedFloorPlansTable,
+              CachedFloorPlan
+            >,
+          ),
+          CachedFloorPlan,
+          PrefetchHooks Function()
+        > {
+  $$CachedFloorPlansTableTableManager(
+    _$AppDatabase db,
+    $CachedFloorPlansTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedFloorPlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedFloorPlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedFloorPlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> organizationId = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String?> unitTypeId = const Value.absent(),
+                Value<String?> floorId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> thumbUrl = const Value.absent(),
+                Value<String?> displayUrl = const Value.absent(),
+                Value<String?> localPath = const Value.absent(),
+                Value<int?> updatedAtServer = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedFloorPlansCompanion(
+                id: id,
+                organizationId: organizationId,
+                projectId: projectId,
+                unitTypeId: unitTypeId,
+                floorId: floorId,
+                name: name,
+                thumbUrl: thumbUrl,
+                displayUrl: displayUrl,
+                localPath: localPath,
+                updatedAtServer: updatedAtServer,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String organizationId,
+                required String projectId,
+                Value<String?> unitTypeId = const Value.absent(),
+                Value<String?> floorId = const Value.absent(),
+                required String name,
+                Value<String?> thumbUrl = const Value.absent(),
+                Value<String?> displayUrl = const Value.absent(),
+                Value<String?> localPath = const Value.absent(),
+                Value<int?> updatedAtServer = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedFloorPlansCompanion.insert(
+                id: id,
+                organizationId: organizationId,
+                projectId: projectId,
+                unitTypeId: unitTypeId,
+                floorId: floorId,
+                name: name,
+                thumbUrl: thumbUrl,
+                displayUrl: displayUrl,
+                localPath: localPath,
+                updatedAtServer: updatedAtServer,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedFloorPlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedFloorPlansTable,
+      CachedFloorPlan,
+      $$CachedFloorPlansTableFilterComposer,
+      $$CachedFloorPlansTableOrderingComposer,
+      $$CachedFloorPlansTableAnnotationComposer,
+      $$CachedFloorPlansTableCreateCompanionBuilder,
+      $$CachedFloorPlansTableUpdateCompanionBuilder,
+      (
+        CachedFloorPlan,
+        BaseReferences<_$AppDatabase, $CachedFloorPlansTable, CachedFloorPlan>,
+      ),
+      CachedFloorPlan,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalDefectMarkersTableCreateCompanionBuilder =
+    LocalDefectMarkersCompanion Function({
+      required String defectId,
+      required String floorPlanId,
+      required double x,
+      required double y,
+      Value<String> syncStatus,
+      required int updatedAtLocal,
+      Value<int> rowid,
+    });
+typedef $$LocalDefectMarkersTableUpdateCompanionBuilder =
+    LocalDefectMarkersCompanion Function({
+      Value<String> defectId,
+      Value<String> floorPlanId,
+      Value<double> x,
+      Value<double> y,
+      Value<String> syncStatus,
+      Value<int> updatedAtLocal,
+      Value<int> rowid,
+    });
+
+class $$LocalDefectMarkersTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalDefectMarkersTable> {
+  $$LocalDefectMarkersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get defectId => $composableBuilder(
+    column: $table.defectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get floorPlanId => $composableBuilder(
+    column: $table.floorPlanId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get x => $composableBuilder(
+    column: $table.x,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get y => $composableBuilder(
+    column: $table.y,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalDefectMarkersTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalDefectMarkersTable> {
+  $$LocalDefectMarkersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get defectId => $composableBuilder(
+    column: $table.defectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get floorPlanId => $composableBuilder(
+    column: $table.floorPlanId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get x => $composableBuilder(
+    column: $table.x,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get y => $composableBuilder(
+    column: $table.y,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalDefectMarkersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalDefectMarkersTable> {
+  $$LocalDefectMarkersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get defectId =>
+      $composableBuilder(column: $table.defectId, builder: (column) => column);
+
+  GeneratedColumn<String> get floorPlanId => $composableBuilder(
+    column: $table.floorPlanId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get x =>
+      $composableBuilder(column: $table.x, builder: (column) => column);
+
+  GeneratedColumn<double> get y =>
+      $composableBuilder(column: $table.y, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => column,
+  );
+}
+
+class $$LocalDefectMarkersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalDefectMarkersTable,
+          LocalDefectMarker,
+          $$LocalDefectMarkersTableFilterComposer,
+          $$LocalDefectMarkersTableOrderingComposer,
+          $$LocalDefectMarkersTableAnnotationComposer,
+          $$LocalDefectMarkersTableCreateCompanionBuilder,
+          $$LocalDefectMarkersTableUpdateCompanionBuilder,
+          (
+            LocalDefectMarker,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalDefectMarkersTable,
+              LocalDefectMarker
+            >,
+          ),
+          LocalDefectMarker,
+          PrefetchHooks Function()
+        > {
+  $$LocalDefectMarkersTableTableManager(
+    _$AppDatabase db,
+    $LocalDefectMarkersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalDefectMarkersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalDefectMarkersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalDefectMarkersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> defectId = const Value.absent(),
+                Value<String> floorPlanId = const Value.absent(),
+                Value<double> x = const Value.absent(),
+                Value<double> y = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> updatedAtLocal = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalDefectMarkersCompanion(
+                defectId: defectId,
+                floorPlanId: floorPlanId,
+                x: x,
+                y: y,
+                syncStatus: syncStatus,
+                updatedAtLocal: updatedAtLocal,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String defectId,
+                required String floorPlanId,
+                required double x,
+                required double y,
+                Value<String> syncStatus = const Value.absent(),
+                required int updatedAtLocal,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalDefectMarkersCompanion.insert(
+                defectId: defectId,
+                floorPlanId: floorPlanId,
+                x: x,
+                y: y,
+                syncStatus: syncStatus,
+                updatedAtLocal: updatedAtLocal,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalDefectMarkersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalDefectMarkersTable,
+      LocalDefectMarker,
+      $$LocalDefectMarkersTableFilterComposer,
+      $$LocalDefectMarkersTableOrderingComposer,
+      $$LocalDefectMarkersTableAnnotationComposer,
+      $$LocalDefectMarkersTableCreateCompanionBuilder,
+      $$LocalDefectMarkersTableUpdateCompanionBuilder,
+      (
+        LocalDefectMarker,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalDefectMarkersTable,
+          LocalDefectMarker
+        >,
+      ),
+      LocalDefectMarker,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalDefectCommentsTableCreateCompanionBuilder =
+    LocalDefectCommentsCompanion Function({
+      required String id,
+      required String organizationId,
+      required String projectId,
+      required String defectId,
+      Value<String?> authorId,
+      required String authorName,
+      required String body,
+      Value<String> mentionsJson,
+      Value<bool> internal,
+      required String createdAtIso,
+      Value<String> syncStatus,
+      required int updatedAtLocal,
+      Value<int> rowid,
+    });
+typedef $$LocalDefectCommentsTableUpdateCompanionBuilder =
+    LocalDefectCommentsCompanion Function({
+      Value<String> id,
+      Value<String> organizationId,
+      Value<String> projectId,
+      Value<String> defectId,
+      Value<String?> authorId,
+      Value<String> authorName,
+      Value<String> body,
+      Value<String> mentionsJson,
+      Value<bool> internal,
+      Value<String> createdAtIso,
+      Value<String> syncStatus,
+      Value<int> updatedAtLocal,
+      Value<int> rowid,
+    });
+
+class $$LocalDefectCommentsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalDefectCommentsTable> {
+  $$LocalDefectCommentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defectId => $composableBuilder(
+    column: $table.defectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorId => $composableBuilder(
+    column: $table.authorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorName => $composableBuilder(
+    column: $table.authorName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mentionsJson => $composableBuilder(
+    column: $table.mentionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get internal => $composableBuilder(
+    column: $table.internal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAtIso => $composableBuilder(
+    column: $table.createdAtIso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalDefectCommentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalDefectCommentsTable> {
+  $$LocalDefectCommentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defectId => $composableBuilder(
+    column: $table.defectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorId => $composableBuilder(
+    column: $table.authorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorName => $composableBuilder(
+    column: $table.authorName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mentionsJson => $composableBuilder(
+    column: $table.mentionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get internal => $composableBuilder(
+    column: $table.internal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAtIso => $composableBuilder(
+    column: $table.createdAtIso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalDefectCommentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalDefectCommentsTable> {
+  $$LocalDefectCommentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumn<String> get defectId =>
+      $composableBuilder(column: $table.defectId, builder: (column) => column);
+
+  GeneratedColumn<String> get authorId =>
+      $composableBuilder(column: $table.authorId, builder: (column) => column);
+
+  GeneratedColumn<String> get authorName => $composableBuilder(
+    column: $table.authorName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get mentionsJson => $composableBuilder(
+    column: $table.mentionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get internal =>
+      $composableBuilder(column: $table.internal, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAtIso => $composableBuilder(
+    column: $table.createdAtIso,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => column,
+  );
+}
+
+class $$LocalDefectCommentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalDefectCommentsTable,
+          LocalDefectComment,
+          $$LocalDefectCommentsTableFilterComposer,
+          $$LocalDefectCommentsTableOrderingComposer,
+          $$LocalDefectCommentsTableAnnotationComposer,
+          $$LocalDefectCommentsTableCreateCompanionBuilder,
+          $$LocalDefectCommentsTableUpdateCompanionBuilder,
+          (
+            LocalDefectComment,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalDefectCommentsTable,
+              LocalDefectComment
+            >,
+          ),
+          LocalDefectComment,
+          PrefetchHooks Function()
+        > {
+  $$LocalDefectCommentsTableTableManager(
+    _$AppDatabase db,
+    $LocalDefectCommentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalDefectCommentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalDefectCommentsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$LocalDefectCommentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> organizationId = const Value.absent(),
+                Value<String> projectId = const Value.absent(),
+                Value<String> defectId = const Value.absent(),
+                Value<String?> authorId = const Value.absent(),
+                Value<String> authorName = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> mentionsJson = const Value.absent(),
+                Value<bool> internal = const Value.absent(),
+                Value<String> createdAtIso = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> updatedAtLocal = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalDefectCommentsCompanion(
+                id: id,
+                organizationId: organizationId,
+                projectId: projectId,
+                defectId: defectId,
+                authorId: authorId,
+                authorName: authorName,
+                body: body,
+                mentionsJson: mentionsJson,
+                internal: internal,
+                createdAtIso: createdAtIso,
+                syncStatus: syncStatus,
+                updatedAtLocal: updatedAtLocal,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String organizationId,
+                required String projectId,
+                required String defectId,
+                Value<String?> authorId = const Value.absent(),
+                required String authorName,
+                required String body,
+                Value<String> mentionsJson = const Value.absent(),
+                Value<bool> internal = const Value.absent(),
+                required String createdAtIso,
+                Value<String> syncStatus = const Value.absent(),
+                required int updatedAtLocal,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalDefectCommentsCompanion.insert(
+                id: id,
+                organizationId: organizationId,
+                projectId: projectId,
+                defectId: defectId,
+                authorId: authorId,
+                authorName: authorName,
+                body: body,
+                mentionsJson: mentionsJson,
+                internal: internal,
+                createdAtIso: createdAtIso,
+                syncStatus: syncStatus,
+                updatedAtLocal: updatedAtLocal,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalDefectCommentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalDefectCommentsTable,
+      LocalDefectComment,
+      $$LocalDefectCommentsTableFilterComposer,
+      $$LocalDefectCommentsTableOrderingComposer,
+      $$LocalDefectCommentsTableAnnotationComposer,
+      $$LocalDefectCommentsTableCreateCompanionBuilder,
+      $$LocalDefectCommentsTableUpdateCompanionBuilder,
+      (
+        LocalDefectComment,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalDefectCommentsTable,
+          LocalDefectComment
+        >,
+      ),
+      LocalDefectComment,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedNotificationsTableCreateCompanionBuilder =
+    CachedNotificationsCompanion Function({
+      required String id,
+      required String organizationId,
+      required String type,
+      required String title,
+      required String body,
+      Value<String?> resourceType,
+      Value<String?> resourceId,
+      Value<String?> readAt,
+      required String createdAtIso,
+      required int updatedAtLocal,
+      Value<int> rowid,
+    });
+typedef $$CachedNotificationsTableUpdateCompanionBuilder =
+    CachedNotificationsCompanion Function({
+      Value<String> id,
+      Value<String> organizationId,
+      Value<String> type,
+      Value<String> title,
+      Value<String> body,
+      Value<String?> resourceType,
+      Value<String?> resourceId,
+      Value<String?> readAt,
+      Value<String> createdAtIso,
+      Value<int> updatedAtLocal,
+      Value<int> rowid,
+    });
+
+class $$CachedNotificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedNotificationsTable> {
+  $$CachedNotificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resourceType => $composableBuilder(
+    column: $table.resourceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resourceId => $composableBuilder(
+    column: $table.resourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAtIso => $composableBuilder(
+    column: $table.createdAtIso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedNotificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedNotificationsTable> {
+  $$CachedNotificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resourceType => $composableBuilder(
+    column: $table.resourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resourceId => $composableBuilder(
+    column: $table.resourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAtIso => $composableBuilder(
+    column: $table.createdAtIso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedNotificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedNotificationsTable> {
+  $$CachedNotificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get resourceType => $composableBuilder(
+    column: $table.resourceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resourceId => $composableBuilder(
+    column: $table.resourceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get readAt =>
+      $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAtIso => $composableBuilder(
+    column: $table.createdAtIso,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtLocal => $composableBuilder(
+    column: $table.updatedAtLocal,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedNotificationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedNotificationsTable,
+          CachedNotification,
+          $$CachedNotificationsTableFilterComposer,
+          $$CachedNotificationsTableOrderingComposer,
+          $$CachedNotificationsTableAnnotationComposer,
+          $$CachedNotificationsTableCreateCompanionBuilder,
+          $$CachedNotificationsTableUpdateCompanionBuilder,
+          (
+            CachedNotification,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedNotificationsTable,
+              CachedNotification
+            >,
+          ),
+          CachedNotification,
+          PrefetchHooks Function()
+        > {
+  $$CachedNotificationsTableTableManager(
+    _$AppDatabase db,
+    $CachedNotificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedNotificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedNotificationsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CachedNotificationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> organizationId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String?> resourceType = const Value.absent(),
+                Value<String?> resourceId = const Value.absent(),
+                Value<String?> readAt = const Value.absent(),
+                Value<String> createdAtIso = const Value.absent(),
+                Value<int> updatedAtLocal = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedNotificationsCompanion(
+                id: id,
+                organizationId: organizationId,
+                type: type,
+                title: title,
+                body: body,
+                resourceType: resourceType,
+                resourceId: resourceId,
+                readAt: readAt,
+                createdAtIso: createdAtIso,
+                updatedAtLocal: updatedAtLocal,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String organizationId,
+                required String type,
+                required String title,
+                required String body,
+                Value<String?> resourceType = const Value.absent(),
+                Value<String?> resourceId = const Value.absent(),
+                Value<String?> readAt = const Value.absent(),
+                required String createdAtIso,
+                required int updatedAtLocal,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedNotificationsCompanion.insert(
+                id: id,
+                organizationId: organizationId,
+                type: type,
+                title: title,
+                body: body,
+                resourceType: resourceType,
+                resourceId: resourceId,
+                readAt: readAt,
+                createdAtIso: createdAtIso,
+                updatedAtLocal: updatedAtLocal,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedNotificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedNotificationsTable,
+      CachedNotification,
+      $$CachedNotificationsTableFilterComposer,
+      $$CachedNotificationsTableOrderingComposer,
+      $$CachedNotificationsTableAnnotationComposer,
+      $$CachedNotificationsTableCreateCompanionBuilder,
+      $$CachedNotificationsTableUpdateCompanionBuilder,
+      (
+        CachedNotification,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedNotificationsTable,
+          CachedNotification
+        >,
+      ),
+      CachedNotification,
       PrefetchHooks Function()
     >;
 
@@ -14277,4 +18807,12 @@ class $AppDatabaseManager {
       $$LocalDefectsTableTableManager(_db, _db.localDefects);
   $$LocalEvidenceTableTableManager get localEvidence =>
       $$LocalEvidenceTableTableManager(_db, _db.localEvidence);
+  $$CachedFloorPlansTableTableManager get cachedFloorPlans =>
+      $$CachedFloorPlansTableTableManager(_db, _db.cachedFloorPlans);
+  $$LocalDefectMarkersTableTableManager get localDefectMarkers =>
+      $$LocalDefectMarkersTableTableManager(_db, _db.localDefectMarkers);
+  $$LocalDefectCommentsTableTableManager get localDefectComments =>
+      $$LocalDefectCommentsTableTableManager(_db, _db.localDefectComments);
+  $$CachedNotificationsTableTableManager get cachedNotifications =>
+      $$CachedNotificationsTableTableManager(_db, _db.cachedNotifications);
 }

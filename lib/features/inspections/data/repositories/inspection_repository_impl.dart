@@ -75,6 +75,7 @@ class InspectionRepositoryImpl implements InspectionRepository {
     required String inspectorId,
     required String scheduledFor,
     String inspectionType = 'initial',
+    String? parentInspectionId,
   }) =>
       _guard(() async {
         final res = await _dio.post<Map<String, dynamic>>(
@@ -85,6 +86,8 @@ class InspectionRepositoryImpl implements InspectionRepository {
             'template_version_id': templateVersionId,
             'inspector_id': inspectorId,
             'inspection_type': inspectionType,
+            if (parentInspectionId != null)
+              'parent_inspection_id': parentInspectionId,
             'scheduled_for': scheduledFor,
           },
           options: _idempotent(),

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/config/app_config.dart';
 import '../core/l10n/app_localizations.dart';
+import '../core/security/biometric_lock_service.dart';
 import '../core/services/app_preferences.dart';
 import '../design_system/components/empty_state.dart';
 import '../design_system/components/env_ribbon.dart';
@@ -68,10 +69,17 @@ class _AvenorAppState extends State<AvenorApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) {
-        return EnvRibbon(
+        final content = EnvRibbon(
           label: widget.config.environment.ribbonLabel,
           child: child ?? const SizedBox.shrink(),
         );
+        if (Get.isRegistered<BiometricLockService>()) {
+          return BiometricLockGate(
+            service: Get.find<BiometricLockService>(),
+            child: content,
+          );
+        }
+        return content;
       },
       initialRoute: widget.pages != null ? widget.initialRoute : null,
       getPages: widget.pages,

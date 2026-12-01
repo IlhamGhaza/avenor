@@ -61,7 +61,16 @@ class AdminShellPage extends GetView<AdminShellController> {
     return Obx(() {
       final idx = controller.selectedTab.value.clamp(0, destinations.length - 1);
       return AdaptiveScaffold(
-        appBar: AppBar(title: Text(destinations[idx].label)),
+        appBar: AppBar(
+          title: Text(destinations[idx].label),
+          actions: [
+            IconButton(
+              tooltip: isId ? 'Kotak masuk' : 'Inbox',
+              icon: const Icon(LucideIcons.bell),
+              onPressed: () => Get.toNamed<void>(AdminRoutes.inbox),
+            ),
+          ],
+        ),
         destinations: destinations,
         selectedIndex: idx,
         onDestinationSelected: (v) => controller.selectedTab.value = v,

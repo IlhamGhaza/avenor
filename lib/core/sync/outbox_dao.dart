@@ -167,7 +167,12 @@ class OutboxDao {
     );
   }
 
-  Future<void> markConflict(String opId, String code, String message) async {
+  Future<void> markConflict(
+    String opId,
+    String code,
+    String message, {
+    String? serverSnapshotJson,
+  }) async {
     await (_db.update(_db.syncOperations)..where((t) => t.id.equals(opId)))
         .write(
       SyncOperationsCompanion(
@@ -175,9 +180,46 @@ class OutboxDao {
         leaseUntil: const Value(null),
         lastErrorCode: Value(code),
         lastErrorMessage: Value(message),
+        serverSnapshotJson: Value(serverSnapshotJson),
       ),
     );
   }
+
+  Future<SyncOperation?> getOperation(String opId) {
+    return (_db.select(_db.syncOperations)..where((t) => t.id.equals(opId)))
+        .getSingleOrNull();
+  }
+
+  /// Rebases a conflicted field-edit op onto the server's latest version
+  /// (`OFFLINE_SYNC_DESIGN.md` §7, `M2-03`).
+  Future<void> rebaseConflict(
+    String opId, {
+    required Map<String, Object?> mergedPayload,
+    required int newBaseVersion,
+  }) async {
+    final nowMs = _clock.now().millisecondsSinceEpoch;
+    final payload = <String, Object?>{
+      ...mergedPayload,
+      'expected_version': newBaseVersion,
+    };
+    await (_db.update(_db.syncOperations)..where((t) => t.id.equals(opId)))
+        .write(
+      SyncOperationsCompanion(
+        status: const Value('pending'),
+        payload: Value(jsonEncode(payload)),
+        baseVersion: Value(newBaseVersion),
+        nextAttemptAt: Value(nowMs),
+        leaseUntil: const Value(null),
+        lastErrorCode: const Value(null),
+        lastErrorMessage: const Value(null),
+        serverSnapshotJson: const Value(null),
+      ),
+    );
+  }
+
+  /// Whether a transient error has hit the 8-attempt "Still trying" threshold.
+  static bool isStillTrying(SyncOperation op) =>
+      op.status == 'pending' && op.attempts >= 8;
 
   Future<void> markPermanentFailure(
     String opId,

@@ -7,6 +7,7 @@ import '../app/shared_routes.dart';
 import '../core/config/app_config.dart';
 import '../core/database/database_manager.dart';
 import '../core/network/api_client.dart';
+import '../core/security/biometric_lock_service.dart';
 import '../core/security/permission_service.dart';
 import '../core/security/secure_store.dart';
 import '../core/security/session_service.dart';
@@ -64,6 +65,8 @@ Future<void> bootstrap(
 
   final preferences = AppPreferences(store: secureStore, apiClient: apiClient);
   await preferences.restore();
+  final biometricLock = BiometricLockService(secureStore: secureStore);
+  await biometricLock.restore();
 
   Get.put<AppConfig>(config, permanent: true);
   Get.put<AppLogger>(logger, permanent: true);
@@ -75,6 +78,7 @@ Future<void> bootstrap(
   Get.put<PermissionService>(permissions, permanent: true);
   Get.put<ApiClient>(apiClient, permanent: true);
   Get.put<AppPreferences>(preferences, permanent: true);
+  Get.put<BiometricLockService>(biometricLock, permanent: true);
   Get.put<SyncCoordinator>(
     SyncCoordinator(
       dbManager: dbManager,

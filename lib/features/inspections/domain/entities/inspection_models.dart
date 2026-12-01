@@ -44,6 +44,7 @@ final class Inspection {
     this.inspectorId,
     this.inspectorName,
     this.inspectionType = 'initial',
+    this.parentInspectionId,
     this.scheduledFor,
     this.startedAt,
     this.submittedAt,
@@ -65,6 +66,7 @@ final class Inspection {
   final String? inspectorId;
   final String? inspectorName;
   final String inspectionType;
+  final String? parentInspectionId;
   final String? scheduledFor;
   final String? startedAt;
   final String? submittedAt;
@@ -86,6 +88,7 @@ final class Inspection {
         inspectorId: json['inspector_id'] as String?,
         inspectorName: json['inspector_name'] as String?,
         inspectionType: json['inspection_type'] as String? ?? 'initial',
+        parentInspectionId: json['parent_inspection_id'] as String?,
         scheduledFor: json['scheduled_for'] as String?,
         startedAt: json['started_at'] as String?,
         submittedAt: json['submitted_at'] as String?,
@@ -95,8 +98,13 @@ final class Inspection {
             .whereType<Map<String, dynamic>>()
             .map(ChecklistResponse.fromJson)
             .toList(),
-        defectIds: (json['defect_ids'] as List<dynamic>? ?? const [])
-            .map((e) => e.toString())
-            .toList(),
+        defectIds: [
+          ...(json['defect_ids'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString()),
+          ...(json['parent_open_defects'] as List<dynamic>? ?? const [])
+              .whereType<Map<String, dynamic>>()
+              .map((e) => e['id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty),
+        ],
       );
 }

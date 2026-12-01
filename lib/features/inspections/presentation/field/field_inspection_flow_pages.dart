@@ -245,6 +245,35 @@ class FieldInspectionOverviewPage extends GetView<FieldInspectionController> {
                     ].join(' · '),
                   ),
                   const SizedBox(height: KSpacing.s16),
+                  if (ins.inspectionType == 'reinspection') ...[
+                    Container(
+                      padding: const EdgeInsets.all(KSpacing.s12),
+                      decoration: BoxDecoration(
+                        color: colors.infoTint,
+                        borderRadius: KRadii.smAll,
+                        border: Border.all(color: colors.infoText),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Reinspection',
+                            style: context.kType.label
+                                .copyWith(color: colors.infoText),
+                          ),
+                          const SizedBox(height: KSpacing.s4),
+                          Text(
+                            ins.defectIds.isEmpty
+                                ? 'Linked to parent inspection ${ins.parentInspectionId ?? ''}.'
+                                : 'Pre-filled with ${ins.defectIds.length} open defect(s) to re-check.',
+                            style: context.kType.body
+                                .copyWith(color: colors.textPrimary),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: KSpacing.s16),
+                  ],
                   if (ins.returnedReason != null &&
                       ins.returnedReason!.isNotEmpty) ...[
                     Container(

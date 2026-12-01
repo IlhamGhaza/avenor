@@ -592,6 +592,32 @@ class AdminInspectionReviewPage
                     ],
                   ),
                 ],
+                if (ins.status == 'approved' || ins.status == 'returned') ...[
+                  const SizedBox(height: KSpacing.s16),
+                  KButton(
+                    label: 'Schedule reinspection',
+                    icon: LucideIcons.rotateCcw,
+                    variant: KButtonVariant.secondary,
+                    isLoading: controller.isSubmitting.value,
+                    onPressed: () async {
+                      final tomorrow = DateTime.now()
+                          .add(const Duration(days: 1))
+                          .toIso8601String()
+                          .substring(0, 10);
+                      await Get.find<InspectionRepository>().scheduleInspection(
+                        id: IdGen.v7(),
+                        unitId: ins.unitId,
+                        templateVersionId: ins.templateVersionId,
+                        inspectorId: ins.inspectorId ?? '',
+                        scheduledFor: tomorrow,
+                        inspectionType: 'reinspection',
+                        parentInspectionId: ins.id,
+                      );
+                      controller.effects
+                          .emit(const ShowMessage(MessageKey.savedOnPhone));
+                    },
+                  ),
+                ],
               ],
             ),
           ),

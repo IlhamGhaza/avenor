@@ -100,4 +100,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String errServerWithRef(String ref) {
     return 'Something went wrong on our end. Try again. (Ref $ref)';
   }
+
+  @override
+  String get inboxTitle => 'Inbox';
+
+  @override
+  String get resolveConflictTitle => 'Resolve conflict';
+
+  @override
+  String get prepareOfflineTitle => 'Prepare for offline';
+
+  @override
+  String get floorPlansTitle => 'Floor plans';
+
+  @override
+  String get scanUnitQrTitle => 'Scan unit QR';
+
+  @override
+  String get biometricUnlockTitle => 'Biometric unlock';
+
+  @override
+  String get deviceReportedLabel => 'Device-reported';
 }

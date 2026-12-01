@@ -107,3 +107,40 @@ final class DefectEvent {
         reason: json['reason'] as String?,
       );
 }
+
+final class DefectComment {
+  const DefectComment({
+    required this.id,
+    required this.defectId,
+    required this.authorName,
+    required this.body,
+    this.authorId,
+    this.mentions = const [],
+    this.internal = false,
+    this.createdAt,
+    this.syncStatus = 'synced',
+  });
+
+  final String id;
+  final String defectId;
+  final String? authorId;
+  final String authorName;
+  final String body;
+  final List<String> mentions;
+  final bool internal;
+  final String? createdAt;
+  final String syncStatus;
+
+  factory DefectComment.fromJson(Map<String, dynamic> json) => DefectComment(
+        id: json['id'] as String? ?? '',
+        defectId: json['defect_id'] as String? ?? '',
+        authorId: json['author_id'] as String?,
+        authorName: json['author_name'] as String? ?? 'Member',
+        body: json['body'] as String? ?? '',
+        mentions: (json['mentions'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(),
+        internal: (json['internal'] as bool?) ?? false,
+        createdAt: json['created_at'] as String?,
+      );
+}

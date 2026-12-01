@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../app/admin/admin_routes.dart';
 import '../../../../core/domain/result.dart';
 import '../../../../core/domain/ui_effect.dart';
 import '../../../../core/domain/view_state.dart';
@@ -132,6 +133,17 @@ class AdminUnitDetailPage extends GetView<AdminUnitDetailController> {
                   ],
                 ),
                 const SizedBox(height: KSpacing.s16),
+                if (perms.can('property.manage', unit.projectId)) ...[
+                  KButton(
+                    label: 'Unit QR code',
+                    icon: LucideIcons.qrCode,
+                    variant: KButtonVariant.secondary,
+                    onPressed: () => Get.toNamed<void>(
+                      AdminRoutes.unitQr.replaceFirst(':unitId', unit.id),
+                    ),
+                  ),
+                  const SizedBox(height: KSpacing.s12),
+                ],
                 if (perms.can('unit.owner.manage', unit.projectId))
                   KButton(
                     label: 'Invite unit owner',

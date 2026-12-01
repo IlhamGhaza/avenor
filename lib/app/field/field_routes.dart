@@ -18,6 +18,10 @@ abstract final class FieldRoutes {
   static const ownerDefects = '/field/my-unit/defects';
   static const evidenceCapture = '/field/evidence/capture';
   static const evidenceViewer = '/field/evidence/:id';
+  static const floorPlan = '/field/floor-plans/:planId';
+  static const qrScan = '/field/qr-scan';
+  static const inbox = '/field/inbox';
   static const syncCenter = '/field/sync';
+  static const syncConflict = '/field/sync/conflicts/:opId';
   static const more = '/field/more';
 }
