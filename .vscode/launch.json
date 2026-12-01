@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AVENOR Field (Dev Fake)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_field_fake.dart",
+      "args": [
+        "--flavor",
+        "fieldDev",
+        "--dart-define-from-file=env/dev_fake.json"
+      ]
+    },
+    {
+      "name": "AVENOR Admin (Dev Fake)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_admin_fake.dart",
+      "args": [
+        "--flavor",
+        "adminDev",
+        "--dart-define-from-file=env/dev_fake.json"
+      ]
+    },
+    {
+      "name": "AVENOR Field (Dev API)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_field.dart",
+      "args": [
+        "--flavor",
+        "fieldDev",
+        "--dart-define-from-file=env/dev.json"
+      ]
+    },
+    {
+      "name": "AVENOR Admin (Dev API)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_admin.dart",
+      "args": [
+        "--flavor",
+        "adminDev",
+        "--dart-define-from-file=env/dev.json"
+      ]
+    },
+    {
+      "name": "AVENOR Field (Staging)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_field.dart",
+      "args": [
+        "--flavor",
+        "fieldStaging",
+        "--dart-define-from-file=env/staging.json"
+      ]
+    },
+    {
+      "name": "AVENOR Admin (Staging)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_admin.dart",
+      "args": [
+        "--flavor",
+        "adminStaging",
+        "--dart-define-from-file=env/staging.json"
+      ]
+    }
+  ]
+}

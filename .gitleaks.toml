@@ -1,0 +1,14 @@
+title = "AVENOR Mobile Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow non-secret local dev env files and test fixtures"
+paths = [
+  '''env/dev\.json''',
+  '''env/dev_fake\.json''',
+  '''env/staging\.json''',
+  '''env/prod\.json''',
+  '''test/.*''',
+]

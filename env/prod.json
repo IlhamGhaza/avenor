@@ -1,0 +1,6 @@
+{
+  "ENV": "prod",
+  "API_BASE_URL": "https://api.avenor.id",
+  "USE_FAKE_API": false,
+  "SENTRY_DSN": ""
+}

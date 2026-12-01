@@ -1,0 +1,38 @@
+{
+  "@@locale": "en",
+  "appTitleField": "AVENOR Field",
+  "appTitleAdmin": "AVENOR Admin",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "syncLocalOnly": "Draft on this phone",
+  "syncPending": "Waiting to sync",
+  "syncSyncing": "Syncing",
+  "syncSynced": "Synced",
+  "syncFailed": "Not synced, tap to see why",
+  "syncConflict": "Needs your decision",
+  "msgSavedOnPhone": "Saved on this phone",
+  "msgSyncCompleted": "Sync completed",
+  "msgInspectionSubmitted": "Inspection submitted",
+  "msgRepairVerified": "Repair verified",
+  "msgRepairRejected": "Repair rejected",
+  "msgActionFailed": "Could not complete action. Try again.",
+  "errNetwork": "You appear to be offline. Your work is saved on this phone and will sync when you are online.",
+  "errUnauthenticated": "Your session expired. Sign in again to continue.",
+  "errInvalidCredentials": "Incorrect email or password.",
+  "errForbidden": "You do not have permission for this action.",
+  "errNotFound": "This record is no longer available.",
+  "errValidation": "Check the highlighted fields and try again.",
+  "errConflict": "This record changed on the server. Review the latest version.",
+  "errRateLimited": "Too many requests. Wait a moment and try again.",
+  "errUpdateRequired": "Update AVENOR to continue. Your pending work stays safe on this phone.",
+  "errStorage": "Could not save data on this phone. Check available storage.",
+  "errServer": "Something went wrong on our end. Try again.",
+  "errServerWithRef": "Something went wrong on our end. Try again. (Ref {ref})",
+  "@errServerWithRef": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  }
+}

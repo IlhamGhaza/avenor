@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: dart run tool/check_imports.dart
+      - run: flutter test
+
+  build-variants:
+    needs: quality
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - flavor: fieldDev
+            target: lib/main_field.dart
+            env: env/dev.json
+          - flavor: fieldStaging
+            target: lib/main_field.dart
+            env: env/staging.json
+          - flavor: fieldProd
+            target: lib/main_field.dart
+            env: env/prod.json
+          - flavor: adminDev
+            target: lib/main_admin.dart
+            env: env/dev.json
+          - flavor: adminStaging
+            target: lib/main_admin.dart
+            env: env/staging.json
+          - flavor: adminProd
+            target: lib/main_admin.dart
+            env: env/prod.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter build apk --debug --flavor ${{ matrix.flavor }} -t ${{ matrix.target }} --dart-define-from-file=${{ matrix.env }}

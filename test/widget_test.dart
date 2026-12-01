@@ -1,30 +1,19 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:avenor/app/avenor_app.dart';
+import 'package:avenor/core/config/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:avenor/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('AvenorApp renders flavor name and dev ribbon', (tester) async {
+    final config = AppConfig(
+      flavor: AppFlavor.field,
+      environment: AppEnvironment.dev,
+      apiBaseUrl: Uri.parse('http://localhost:8080'),
+      useFakeApi: false,
+      enableHttpLogs: false,
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(AvenorApp(config: config));
+    expect(find.text('AVENOR Field DEV'), findsOneWidget);
+    expect(find.text('DEV'), findsOneWidget);
   });
 }

@@ -17,6 +17,17 @@ Task format: **ID · task · depends on · outcome & acceptance · tests**. Size
 
 ## Phase 0 — Foundation
 
+- [x] **M0-01** — Create Flutter project, 2×3 flavors, entry points (`main_field`, `main_admin`, `*_fake`), env files, run scripts
+- [x] **M0-02** — Lints + `tool/check_imports.dart` + hardcoded-color check + gitleaks
+- [x] **M0-03** — Design tokens, `KColors`/typography/spacing extensions, light/dark `ThemeData`, bundled Inter
+- [x] **M0-04** — Core components (`KStateView`, `KEffectListener`, `AdaptiveScaffold`, `ListDetailLayout`, `KButton`, `KTextField`, `StatusChip`, `SeverityBadge`, `SyncBadge`, `KProgressRuler`, `KTitleBlock`, `KSection`, `KListRow`, `EmptyState`, `EnvRibbon`) + dev gallery + goldens
+- [x] **M0-05** — Network: `ApiClient`, interceptors, `ErrorMapper`, `ServerClock`
+- [x] **M0-06** — Contract fake: `FakeRemoteDataSource` with fixtures, latency & fault injection
+- [x] **M0-07** — drift DB + SQLCipher + per-user/org DB factory + migration harness
+- [x] **M0-08** — Outbox + `SyncEngine` v1 + pull v1
+- [x] **M0-09** — l10n (`gen-l10n`, `en`/`id`), date/number formatters, failure message mapping
+- [x] **M0-10** — Crash reporting + structured logging with redaction
+
 | ID | Task | Depends | Outcome & acceptance | Tests |
 |---|---|---|---|---|
 | M0-01 | Create Flutter project, 2×3 flavors, entry points (`main_field`, `main_admin`, `*_fake`), env files, run scripts | — | All 6 variants build & launch with correct name, icon, ID; env ribbon on dev/stg | CI builds all variants |
@@ -31,6 +42,30 @@ Task format: **ID · task · depends on · outcome & acceptance · tests**. Size
 | M0-10 | Crash reporting + structured logging with redaction | M0-01 | Test crash appears with variant tag; tokens redacted | unit for redaction |
 
 ## Phase 1 — Core product (walking skeleton → MVP, PRD §8)
+
+- [x] **M1-01** — Auth: sign-in, refresh, `/me`, sign-out, forgot/reset, invitation accept
+- [x] **M1-02** — Org switch, wrong-app screen, `PermissionService`, middlewares, role shells (Field ×3, Admin)
+- [x] **M1-03** — Admin: projects list/form, property tree, bulk units with `dry_run` preview
+- [x] **M1-04** — Admin: members, contractor companies, project membership
+- [x] **M1-05** — Admin: template editor, conditions, publish version, preview
+- [x] **M1-06** — Admin: SLA + project settings
+- [x] **M1-07** — Admin: schedule inspections (bulk)
+- [x] **M1-08** — Field: Today, Units, Unit detail with local cache + pull
+- [x] **M1-09** — Field: inspection start/resume, checklist with `KAnswerControl`, conditional items, autosave/coalescing
+- [x] **M1-10** — Evidence v1: documents dir storage, SHA-256, multipart `POST /v1/evidence` via outbox
+- [x] **M1-11** — Field: report defect (prefill from failed item), defect list/detail
+- [x] **M1-12** — Field: review & submit inspection (validation summary, queued submit, signature moment)
+- [x] **M1-13** — Admin: review inspection (approve/return)
+- [x] **M1-14** — Admin: defects list with filters, bulk assign
+- [x] **M1-15** — Field contractor: tasks, start, progress, submit repair
+- [x] **M1-16** — Field inspector: verify queue, `BeforeAfterCompare`, verify/reject
+- [x] **M1-17** — Field owner: my unit, inspection summary, defects (owner labels)
+- [x] **M1-18** — Admin overview tiles → filtered lists
+- [x] **M1-19** — Sync badges everywhere + Sync Center v1 (pending/failed, retry, "Use server version")
+- [x] **M1-20** — Walking-skeleton E2E: PRD §8 flow on both apps
+- [x] **M1-21** — Void & reopen defects; resource history timelines
+
+> Note (ADR-009): All Phase 1 endpoints, DTOs, state machines, and permissions target the real `avenor-be` API (`postman/AVENOR-API.postman_collection.json`); contract + walking-skeleton tests pass with `flutter test`. Verify live integration against `avenor-be` by passing `--dart-define=API_BASE_URL=<url>`.
 
 | ID | Task | Depends | Outcome & acceptance | Tests |
 |---|---|---|---|---|
