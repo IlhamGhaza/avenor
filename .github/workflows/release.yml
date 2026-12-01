@@ -1,0 +1,172 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'field-v*'
+      - 'admin-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-variant:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.parse.outputs.app }}
+      flavor: ${{ steps.parse.outputs.flavor }}
+      target: ${{ steps.parse.outputs.target }}
+      package_name: ${{ steps.parse.outputs.package_name }}
+      build_name: ${{ steps.parse.outputs.build_name }}
+      build_number: ${{ steps.parse.outputs.build_number }}
+    steps:
+      - id: parse
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" == field-v* ]]; then
+            echo "app=field" >> "$GITHUB_OUTPUT"
+            echo "flavor=fieldProd" >> "$GITHUB_OUTPUT"
+            echo "target=lib/main_field.dart" >> "$GITHUB_OUTPUT"
+            echo "package_name=id.avenor.field" >> "$GITHUB_OUTPUT"
+            VER="${TAG#field-v}"
+          elif [[ "$TAG" == admin-v* ]]; then
+            echo "app=admin" >> "$GITHUB_OUTPUT"
+            echo "flavor=adminProd" >> "$GITHUB_OUTPUT"
+            echo "target=lib/main_admin.dart" >> "$GITHUB_OUTPUT"
+            echo "package_name=id.avenor.admin" >> "$GITHUB_OUTPUT"
+            VER="${TAG#admin-v}"
+          else
+            echo "Unsupported tag format: $TAG" >&2
+            exit 1
+          fi
+          BUILD_NAME="${VER%%+*}"
+          BUILD_NUMBER="${VER#*+}"
+          if [[ "$BUILD_NUMBER" == "$VER" || -z "$BUILD_NUMBER" ]]; then
+            BUILD_NUMBER="${GITHUB_RUN_NUMBER}"
+          fi
+          echo "build_name=${BUILD_NAME}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+
+  verify-gate:
+    needs: resolve-variant
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: dart run tool/check_imports.dart
+      - run: flutter test
+
+  android-play-internal:
+    needs: [resolve-variant, verify-gate]
+    runs-on: ubuntu-latest
+    env:
+      APP: ${{ needs.resolve-variant.outputs.app }}
+      FLAVOR: ${{ needs.resolve-variant.outputs.flavor }}
+      TARGET: ${{ needs.resolve-variant.outputs.target }}
+      PACKAGE_NAME: ${{ needs.resolve-variant.outputs.package_name }}
+      BUILD_NAME: ${{ needs.resolve-variant.outputs.build_name }}
+      BUILD_NUMBER: ${{ needs.resolve-variant.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Decode Android signing keystore (CI secrets only)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - run: flutter pub get
+      - run: flutter gen-l10n
+
+      - name: Build obfuscated App Bundle + split debug symbols
+        run: |
+          flutter build appbundle --release \
+            --flavor "${FLAVOR}" \
+            -t "${TARGET}" \
+            --dart-define-from-file=env/prod.json \
+            --dart-define="APP_VERSION=${BUILD_NAME}+${BUILD_NUMBER}" \
+            --dart-define="TLS_CERT_PINS=${{ secrets.PROD_TLS_CERT_PINS }}" \
+            --build-name="${BUILD_NAME}" \
+            --build-number="${BUILD_NUMBER}" \
+            --obfuscate \
+            --split-debug-info="build/symbols/${APP}/android"
+
+      - name: Archive debug symbols for crash symbolication (SEC-15)
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-${{ needs.resolve-variant.outputs.app }}-android-${{ needs.resolve-variant.outputs.build_name }}
+          path: build/symbols/${{ needs.resolve-variant.outputs.app }}/android/
+          retention-days: 90
+
+      - name: Upload to Google Play internal track
+        if: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ needs.resolve-variant.outputs.package_name }}
+          releaseFiles: build/app/outputs/bundle/${{ needs.resolve-variant.outputs.flavor }}Release/*.aab
+          track: internal
+          status: draft
+
+  ios-testflight:
+    needs: [resolve-variant, verify-gate]
+    runs-on: macos-latest
+    env:
+      APP: ${{ needs.resolve-variant.outputs.app }}
+      FLAVOR: ${{ needs.resolve-variant.outputs.flavor }}
+      TARGET: ${{ needs.resolve-variant.outputs.target }}
+      BUILD_NAME: ${{ needs.resolve-variant.outputs.build_name }}
+      BUILD_NUMBER: ${{ needs.resolve-variant.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter pub get
+      - run: flutter gen-l10n
+
+      - name: Build obfuscated IPA + split debug symbols
+        if: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID != '' }}
+        run: |
+          flutter build ipa --release \
+            --flavor "${FLAVOR}" \
+            -t "${TARGET}" \
+            --dart-define-from-file=env/prod.json \
+            --dart-define="APP_VERSION=${BUILD_NAME}+${BUILD_NUMBER}" \
+            --dart-define="TLS_CERT_PINS=${{ secrets.PROD_TLS_CERT_PINS }}" \
+            --build-name="${BUILD_NAME}" \
+            --build-number="${BUILD_NUMBER}" \
+            --obfuscate \
+            --split-debug-info="build/symbols/${APP}/ios"
+
+      - name: Archive iOS debug symbols (SEC-15)
+        if: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-${{ needs.resolve-variant.outputs.app }}-ios-${{ needs.resolve-variant.outputs.build_name }}
+          path: build/symbols/${{ needs.resolve-variant.outputs.app }}/ios/
+          retention-days: 90
+
+      - name: Upload IPA to TestFlight
+        if: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID != '' }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY_BASE64 }}" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}.p8
+          IPA=$(find build/ios/ipa -name "*.ipa" | head -n 1)
+          xcrun altool --upload-app --type ios --file "$IPA" \
+            --apiKey "${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}" \
+            --apiIssuer "${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}"

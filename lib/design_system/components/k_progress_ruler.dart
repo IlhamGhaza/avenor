@@ -43,13 +43,15 @@ class KProgressRuler extends StatelessWidget {
           children: [
             SizedBox(
               height: 20,
-              child: CustomPaint(
-                painter: _RulerPainter(
-                  progress: progress,
-                  tickCount: total.clamp(10, 40),
-                  tickColor: colors.controlBorder,
-                  baselineColor: colors.divider,
-                  markerColor: markerColor,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _RulerPainter(
+                    progress: progress,
+                    tickCount: total.clamp(10, 40),
+                    tickColor: colors.controlBorder,
+                    baselineColor: colors.divider,
+                    markerColor: markerColor,
+                  ),
                 ),
               ),
             ),

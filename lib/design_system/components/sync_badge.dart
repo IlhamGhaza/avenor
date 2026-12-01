@@ -32,6 +32,8 @@ class _SyncBadgeState extends State<SyncBadge>
     with SingleTickerProviderStateMixin {
   late final AnimationController _spinController;
 
+  bool _reduceMotion = false;
+
   @override
   void initState() {
     super.initState();
@@ -39,6 +41,12 @@ class _SyncBadgeState extends State<SyncBadge>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
     _updateSpin();
   }
 
@@ -51,8 +59,10 @@ class _SyncBadgeState extends State<SyncBadge>
   }
 
   void _updateSpin() {
-    if (widget.state == SyncState.syncing) {
-      _spinController.repeat();
+    if (widget.state == SyncState.syncing && !_reduceMotion) {
+      if (!_spinController.isAnimating) {
+        _spinController.repeat();
+      }
     } else {
       _spinController.stop();
     }
@@ -88,9 +98,11 @@ class _SyncBadgeState extends State<SyncBadge>
     );
 
     if (widget.state == SyncState.syncing && !reduceMotion) {
-      iconWidget = RotationTransition(
-        turns: _spinController,
-        child: iconWidget,
+      iconWidget = RepaintBoundary(
+        child: RotationTransition(
+          turns: _spinController,
+          child: iconWidget,
+        ),
       );
     }
 
@@ -124,7 +136,10 @@ class _SyncBadgeState extends State<SyncBadge>
         onTap: widget.onTap,
         borderRadius: KRadii.xsAll,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: KHeights.touchMin),
+          constraints: const BoxConstraints(
+            minHeight: KHeights.touchMin,
+            minWidth: KHeights.touchMin,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: KSpacing.s4),
             child: Center(widthFactor: 1, child: content),

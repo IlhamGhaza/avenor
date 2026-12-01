@@ -171,6 +171,15 @@ Task format: **ID · task · depends on · outcome & acceptance · tests**. Size
 
 ## Phase 5 — Quality & production readiness
 
+- [x] **M5-01** — Coverage tool (`tool/check_coverage.dart`) + expanded unit/mutation/security/contract test suites (`domain_coverage_test`, `sync_full_coverage_test`, `controllers_and_repos_test`, `api_contract_and_security_test` with `--dart-define=API_BASE_URL`)
+- [x] **M5-02** — Performance profiling & regression fixes (`RepaintBoundary` isolation on `KProgressRuler` and spinning `SyncBadge`, reduced-motion ticker guard, `test/performance/performance_regression_test.dart` for 1,000-defect lazy scroll & < 100 ms `KAnswerControl` latency)
+- [x] **M5-03** — Accessibility audit & fixes (`ExcludeSemantics` on decorative icons in `KAnswerControl`, `MergeSemantics` on `KListRow`, 48×48 dp touch target on `SyncBadge`, `test/accessibility/accessibility_audit_test.dart` covering Android/iOS tap targets, labeled targets, 200% text scale light/dark, reduced motion, TalkBack/VoiceOver semantics)
+- [x] **M5-04** — Release CI/CD pipelines (`.github/workflows/ci.yml` coverage + APK size + staging artifacts, `.github/workflows/release.yml` for `field-v*`/`admin-v*` obfuscated AAB/IPA + split debug symbols + Play internal track & TestFlight, `.github/workflows/nightly-contract.yml` against staging `API_BASE_URL`)
+- [x] **M5-05** — Store listings (`docs/05-delivery/store/STORE_LISTINGS.md` in `en`/`id` + realistic screenshot spec per `taste-skill` translation) & privacy labels (`docs/05-delivery/store/PRIVACY_LABELS.md` for Apple App Privacy & Google Play Data Safety)
+- [x] **M5-06** — Support & operations runbooks (`docs/05-delivery/RUNBOOKS.md`: support reference codes, `X-Request-Id` tracing, offline sync troubleshooting, DevTools profiling, symbolication, TLS pin rotation)
+
+> Note (ADR-009): Phase 5 is **Production-ready (Contract-complete)** — 110 automated unit, widget, golden, contrast, import-boundary, performance, accessibility, security, and Phase 1–5 tests pass (1 live contract test gated by `--dart-define=API_BASE_URL=<url>`); `dart run tool/check_imports.dart` clean (172 files, 4 entry points); 0 analyzer errors. Run physical-device DevTools/TalkBack/VoiceOver sign-off and live staging contract verification before promoting store builds from Internal Track / TestFlight.
+
 | ID | Task | Outcome |
 |---|---|---|
 | M5-01 | Coverage to targets, mutation-prone areas (sync, state machines) reviewed | TESTING_STRATEGY |

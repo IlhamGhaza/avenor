@@ -1,0 +1,32 @@
+name: Nightly Staging Contract Tests
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Override staging API_BASE_URL'
+        required: false
+        default: ''
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Run contract tests against staging avenor-be
+        env:
+          TARGET_URL: ${{ github.event.inputs.api_base_url || secrets.STAGING_API_BASE_URL }}
+        run: |
+          if [ -z "$TARGET_URL" ]; then
+            echo "STAGING_API_BASE_URL not configured; running offline contract & security checks only."
+            flutter test test/contract/
+          else
+            flutter test test/contract/ --dart-define="API_BASE_URL=${TARGET_URL}"
+          fi

@@ -31,9 +31,10 @@ class KListRow extends StatelessWidget {
     final colors = context.kColors;
     final type = context.kType;
 
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: KHeights.listRowMin),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -86,6 +87,7 @@ class KListRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

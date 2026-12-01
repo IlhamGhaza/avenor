@@ -140,7 +140,7 @@ class _AnswerButton extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 16, color: fg),
+                  ExcludeSemantics(child: Icon(icon, size: 16, color: fg)),
                   const SizedBox(width: KSpacing.s4),
                   Flexible(
                     child: Text(
