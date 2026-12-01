@@ -331,6 +331,25 @@ class FieldUnitDetailPage extends GetView<FieldUnitDetailController> {
                     ),
                 ],
               ),
+              const SizedBox(height: KSpacing.s16),
+              KSection(
+                title: 'Handover',
+                children: [
+                  KListRow(
+                    title: 'Open unit handover',
+                    supporting: 'Review eligibility, checklist, and approvals',
+                    leading: Icon(
+                      LucideIcons.keyRound,
+                      color: colors.structural,
+                    ),
+                    trailing: Icon(
+                      LucideIcons.chevronRight,
+                      color: colors.textSecondary,
+                    ),
+                    onTap: () => Get.toNamed<void>('/field/handover/${unit.id}'),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

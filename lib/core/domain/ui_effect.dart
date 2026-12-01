@@ -9,6 +9,13 @@ enum MessageKey {
   inspectionSubmitted,
   repairVerified,
   repairRejected,
+  handoverOpened,
+  handoverApproved,
+  handoverAccepted,
+  handoverRejected,
+  handoverResumed,
+  documentReady,
+  documentDownloaded,
   actionFailed,
 }
 

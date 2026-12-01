@@ -62,6 +62,8 @@ abstract final class DeepLinkRouter {
       'invite' => OpenRouteDecision('/accept-invitation?token=$id'),
       'reset-password' => OpenRouteDecision('/reset-password?token=$id'),
       'handover' => OpenRouteDecision('$prefix/handover/$id'),
+      'verify' => OpenRouteDecision('/verify/${Uri.encodeComponent(id)}'),
+      'documents' => OpenRouteDecision('$prefix/documents/$id'),
       _ => const OpenInboxFallbackDecision(
           'This link cannot be opened on this screen.',
         ),
@@ -90,6 +92,8 @@ abstract final class DeepLinkRouter {
           : '/admin/defects/$resourceId',
       'inspection' => '$prefix/inspections/$resourceId',
       'unit' => '$prefix/units/$resourceId',
+      'handover' => '$prefix/handover/$resourceId',
+      'document' => '$prefix/documents/$resourceId',
       _ => null,
     };
 

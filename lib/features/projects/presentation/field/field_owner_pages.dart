@@ -117,6 +117,25 @@ class FieldOwnerMyUnitView extends GetView<FieldOwnerController> {
               ),
               const SizedBox(height: KSpacing.s24),
               KSection(
+                title: 'Digital handover',
+                children: [
+                  KListRow(
+                    title: 'Review unit handover',
+                    supporting: 'Check eligibility, documents, and accept or reject handover',
+                    leading: Icon(
+                      LucideIcons.keyRound,
+                      color: colors.structural,
+                    ),
+                    trailing: Icon(
+                      LucideIcons.chevronRight,
+                      color: colors.textSecondary,
+                    ),
+                    onTap: () => Get.toNamed<void>('/field/handover/${unit.id}'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: KSpacing.s16),
+              KSection(
                 title: 'Inspection summary',
                 children: [
                   if (controller.inspections.isEmpty)

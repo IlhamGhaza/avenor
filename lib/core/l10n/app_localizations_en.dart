@@ -55,6 +55,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get msgRepairRejected => 'Repair rejected';
 
   @override
+  String get msgHandoverOpened => 'Handover opened';
+
+  @override
+  String get msgHandoverApproved => 'Handover approved';
+
+  @override
+  String get msgHandoverAccepted => 'Unit handover accepted';
+
+  @override
+  String get msgHandoverRejected => 'Handover rejected';
+
+  @override
+  String get msgHandoverResumed => 'Handover preparation resumed';
+
+  @override
+  String get msgDocumentReady => 'Document ready';
+
+  @override
+  String get msgDocumentDownloaded => 'PDF saved to device';
+
+  @override
   String get msgActionFailed => 'Could not complete action. Try again.';
 
   @override

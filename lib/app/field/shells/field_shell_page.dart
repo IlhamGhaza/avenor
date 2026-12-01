@@ -42,6 +42,7 @@ class FieldShellPage extends GetView<FieldShellController> {
     this.contractorTasksBuilder,
     this.ownerMyUnitBuilder,
     this.ownerDefectsBuilder,
+    this.ownerDocumentsBuilder,
     this.inboxBuilder,
   });
 
@@ -51,6 +52,7 @@ class FieldShellPage extends GetView<FieldShellController> {
   final WidgetBuilder? contractorTasksBuilder;
   final WidgetBuilder? ownerMyUnitBuilder;
   final WidgetBuilder? ownerDefectsBuilder;
+  final WidgetBuilder? ownerDocumentsBuilder;
   final WidgetBuilder? inboxBuilder;
 
   @override
@@ -157,6 +159,11 @@ class FieldShellPage extends GetView<FieldShellController> {
             label: isId ? 'Temuan' : 'Defects',
           ),
           AdaptiveDestination(
+            icon: LucideIcons.fileText,
+            selectedIcon: LucideIcons.fileText,
+            label: isId ? 'Dokumen' : 'Documents',
+          ),
+          AdaptiveDestination(
             icon: LucideIcons.menu,
             selectedIcon: LucideIcons.menu,
             label: isId ? 'Lainnya' : 'More',
@@ -242,11 +249,17 @@ class FieldShellPage extends GetView<FieldShellController> {
                 headline: 'My unit',
                 message: 'Your unit status will appear here.',
               ),
-          _ => ownerDefectsBuilder?.call(context) ??
+          1 => ownerDefectsBuilder?.call(context) ??
               const EmptyState(
                 icon: LucideIcons.listChecks,
                 headline: 'Defects',
                 message: 'Owner-visible defects will appear here.',
+              ),
+          _ => ownerDocumentsBuilder?.call(context) ??
+              const EmptyState(
+                icon: LucideIcons.fileText,
+                headline: 'Documents',
+                message: 'Handover and inspection PDFs will appear here.',
               ),
         },
     };

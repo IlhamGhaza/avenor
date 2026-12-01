@@ -17,9 +17,18 @@ import '../../features/authentication/presentation/shared/wrong_app_page.dart';
 import '../../features/defects/data/repositories/defect_repository_impl.dart';
 import '../../features/defects/domain/repositories/defect_repository.dart';
 import '../../features/defects/presentation/admin/admin_defects_page.dart';
+import '../../features/documents/data/repositories/document_repository_impl.dart';
+import '../../features/documents/domain/repositories/document_repository.dart';
+import '../../features/documents/presentation/shared/document_verify_page.dart';
+import '../../features/documents/presentation/shared/document_viewer_page.dart';
+import '../../features/documents/presentation/shared/documents_list_view.dart';
 import '../../features/floor_plans/data/repositories/floor_plan_repository_impl.dart';
 import '../../features/floor_plans/domain/repositories/floor_plan_repository.dart';
 import '../../features/floor_plans/presentation/admin/admin_floor_plans_page.dart';
+import '../../features/handover/data/repositories/handover_repository_impl.dart';
+import '../../features/handover/domain/repositories/handover_repository.dart';
+import '../../features/handover/presentation/admin/admin_handover_board_view.dart';
+import '../../features/handover/presentation/admin/admin_handover_detail_page.dart';
 import '../../features/inspections/data/repositories/inspection_repository_impl.dart';
 import '../../features/inspections/domain/repositories/inspection_repository.dart';
 import '../../features/inspections/presentation/admin/admin_work_page.dart';
@@ -89,6 +98,18 @@ void _ensureAdminRepos() {
       fenix: true,
     );
   }
+  if (!Get.isRegistered<HandoverRepository>()) {
+    Get.lazyPut<HandoverRepository>(
+      () => HandoverRepositoryImpl(dio),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<DocumentRepository>()) {
+    Get.lazyPut<DocumentRepository>(
+      () => DocumentRepositoryImpl(dio),
+      fenix: true,
+    );
+  }
 }
 
 /// Route table for AVENOR Admin (`NAVIGATION_SPECIFICATION.md` §4).
@@ -147,6 +168,7 @@ abstract final class AdminPages {
         overviewBuilder: (_) => const AdminOverviewView(),
         projectsBuilder: (_) => const AdminProjectsView(),
         workBuilder: (_) => const AdminWorkView(),
+        handoverBuilder: (_) => const AdminHandoverBoardView(),
       ),
       binding: BindingsBuilder(() {
         _ensureAdminRepos();
@@ -154,6 +176,7 @@ abstract final class AdminPages {
         Get.lazyPut(() => AdminOverviewController(Get.find()));
         Get.lazyPut(() => AdminProjectsController(Get.find()));
         Get.lazyPut(() => AdminWorkController(Get.find(), Get.find()));
+        Get.lazyPut(() => AdminHandoverBoardController(Get.find()));
         Get.lazyPut(
           () => MoreController(
             session: Get.find(),
@@ -369,6 +392,79 @@ abstract final class AdminPages {
         );
       }),
       middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.handoverDetail,
+      page: () => const AdminHandoverDetailPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => AdminHandoverDetailController(
+            Get.find(),
+            Get.find(),
+            Get.find(),
+            Get.find<PermissionService>(),
+            Get.parameters['unitId']!,
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('unit.view')],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.documents,
+      page: () => Scaffold(
+        appBar: AppBar(title: const Text('Documents')),
+        body: const DocumentsListView(
+          viewerRoutePattern: AdminRoutes.documentViewer,
+          verifyRoute: SharedRoutes.verifyDocumentLookup,
+        ),
+      ),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => DocumentsListController(
+            Get.find(),
+            Get.find<SessionService>(),
+            Get.find<PermissionService>(),
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('document.view')],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.documentViewer,
+      page: () => const DocumentViewerPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => DocumentViewerController(
+            Get.find(),
+            Get.parameters['id']!,
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('document.view')],
+    ),
+    GetPage<void>(
+      name: SharedRoutes.verifyDocument,
+      page: () => const DocumentVerifyPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => DocumentVerifyController(
+            Get.find(),
+            initialToken: Get.parameters['qrToken'],
+          ),
+        );
+      }),
+    ),
+    GetPage<void>(
+      name: SharedRoutes.verifyDocumentLookup,
+      page: () => const DocumentVerifyPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(() => DocumentVerifyController(Get.find()));
+      }),
     ),
   ];
 }

@@ -18,6 +18,11 @@ import '../../features/authentication/presentation/shared/wrong_app_page.dart';
 import '../../features/defects/data/repositories/defect_repository_impl.dart';
 import '../../features/defects/domain/repositories/defect_repository.dart';
 import '../../features/defects/presentation/field/field_defects_verify_pages.dart';
+import '../../features/documents/data/repositories/document_repository_impl.dart';
+import '../../features/documents/domain/repositories/document_repository.dart';
+import '../../features/documents/presentation/shared/document_verify_page.dart';
+import '../../features/documents/presentation/shared/document_viewer_page.dart';
+import '../../features/documents/presentation/shared/documents_list_view.dart';
 import '../../features/evidence/data/repositories/evidence_repository_impl.dart';
 import '../../features/evidence/domain/repositories/evidence_repository.dart';
 import '../../features/evidence/presentation/field/evidence_viewer_annotate_page.dart';
@@ -26,6 +31,10 @@ import '../../features/floor_plans/data/repositories/floor_plan_repository_impl.
 import '../../features/floor_plans/domain/entities/floor_plan_models.dart';
 import '../../features/floor_plans/domain/repositories/floor_plan_repository.dart';
 import '../../features/floor_plans/presentation/field/field_floor_plan_page.dart';
+import '../../features/handover/data/repositories/handover_repository_impl.dart';
+import '../../features/handover/domain/repositories/handover_repository.dart';
+import '../../features/handover/presentation/field/field_handover_page.dart';
+import '../../features/handover/presentation/field/field_handover_sign_page.dart';
 import '../../features/inspections/data/repositories/inspection_repository_impl.dart';
 import '../../features/inspections/domain/repositories/inspection_repository.dart';
 import '../../features/inspections/presentation/field/field_inspection_flow_pages.dart';
@@ -113,6 +122,18 @@ void _ensureFieldRepos() {
       fenix: true,
     );
   }
+  if (!Get.isRegistered<HandoverRepository>()) {
+    Get.lazyPut<HandoverRepository>(
+      () => HandoverRepositoryImpl(dio),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<DocumentRepository>()) {
+    Get.lazyPut<DocumentRepository>(
+      () => DocumentRepositoryImpl(dio),
+      fenix: true,
+    );
+  }
 }
 
 /// Route table for AVENOR Field (`NAVIGATION_SPECIFICATION.md` §3).
@@ -174,6 +195,10 @@ abstract final class FieldPages {
         contractorTasksBuilder: (_) => const FieldRepairTasksView(),
         ownerMyUnitBuilder: (_) => const FieldOwnerMyUnitView(),
         ownerDefectsBuilder: (_) => const FieldOwnerDefectsView(),
+        ownerDocumentsBuilder: (_) => const DocumentsListView(
+          viewerRoutePattern: FieldRoutes.documentViewer,
+          verifyRoute: SharedRoutes.verifyDocumentLookup,
+        ),
         inboxBuilder: (_) => const InboxView(),
       ),
       binding: BindingsBuilder(() {
@@ -191,6 +216,13 @@ abstract final class FieldPages {
             Get.find(),
             Get.find(),
             Get.find(),
+          ),
+        );
+        Get.lazyPut(
+          () => DocumentsListController(
+            Get.find(),
+            Get.find<SessionService>(),
+            Get.find<PermissionService>(),
           ),
         );
         Get.lazyPut(
@@ -422,6 +454,74 @@ abstract final class FieldPages {
         );
       }),
       middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: FieldRoutes.handover,
+      page: () => const FieldHandoverPage(),
+      binding: BindingsBuilder(() {
+        _ensureFieldRepos();
+        Get.lazyPut(
+          () => FieldHandoverController(
+            Get.find(),
+            Get.find(),
+            Get.find(),
+            Get.find<PermissionService>(),
+            Get.find<SessionService>(),
+            Get.parameters['unitId']!,
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: FieldRoutes.handoverSign,
+      page: () => const FieldHandoverSignPage(),
+      binding: BindingsBuilder(() {
+        final args = Get.arguments as Map<String, dynamic>?;
+        Get.lazyPut(
+          () => FieldHandoverSignController(
+            signerName: args?['signerName'] as String? ?? 'User',
+            documentContext: args?['documentContext'] as String? ?? '',
+            actionLabel: args?['actionLabel'] as String? ?? 'Sign and accept',
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: FieldRoutes.documentViewer,
+      page: () => const DocumentViewerPage(),
+      binding: BindingsBuilder(() {
+        _ensureFieldRepos();
+        Get.lazyPut(
+          () => DocumentViewerController(
+            Get.find(),
+            Get.parameters['id']!,
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<void>(
+      name: SharedRoutes.verifyDocument,
+      page: () => const DocumentVerifyPage(),
+      binding: BindingsBuilder(() {
+        _ensureFieldRepos();
+        Get.lazyPut(
+          () => DocumentVerifyController(
+            Get.find(),
+            initialToken: Get.parameters['qrToken'],
+          ),
+        );
+      }),
+    ),
+    GetPage<void>(
+      name: SharedRoutes.verifyDocumentLookup,
+      page: () => const DocumentVerifyPage(),
+      binding: BindingsBuilder(() {
+        _ensureFieldRepos();
+        Get.lazyPut(() => DocumentVerifyController(Get.find()));
+      }),
     ),
   ];
 }

@@ -48,6 +48,13 @@ abstract final class FailureMessages {
       MessageKey.inspectionSubmitted => l10n.msgInspectionSubmitted,
       MessageKey.repairVerified => l10n.msgRepairVerified,
       MessageKey.repairRejected => l10n.msgRepairRejected,
+      MessageKey.handoverOpened => l10n.msgHandoverOpened,
+      MessageKey.handoverApproved => l10n.msgHandoverApproved,
+      MessageKey.handoverAccepted => l10n.msgHandoverAccepted,
+      MessageKey.handoverRejected => l10n.msgHandoverRejected,
+      MessageKey.handoverResumed => l10n.msgHandoverResumed,
+      MessageKey.documentReady => l10n.msgDocumentReady,
+      MessageKey.documentDownloaded => l10n.msgDocumentDownloaded,
       MessageKey.actionFailed => l10n.msgActionFailed,
     };
   }

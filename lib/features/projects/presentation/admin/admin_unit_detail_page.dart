@@ -144,6 +144,15 @@ class AdminUnitDetailPage extends GetView<AdminUnitDetailController> {
                   ),
                   const SizedBox(height: KSpacing.s12),
                 ],
+                KButton(
+                  label: localeCode == 'id' ? 'Serah terima unit' : 'Unit handover',
+                  icon: LucideIcons.keyRound,
+                  variant: KButtonVariant.secondary,
+                  onPressed: () => Get.toNamed<void>(
+                    AdminRoutes.handoverDetail.replaceFirst(':unitId', unit.id),
+                  ),
+                ),
+                const SizedBox(height: KSpacing.s12),
                 if (perms.can('unit.owner.manage', unit.projectId))
                   KButton(
                     label: 'Invite unit owner',

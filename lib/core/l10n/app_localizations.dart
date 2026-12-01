@@ -188,6 +188,48 @@ abstract class AppLocalizations {
   /// **'Repair rejected'**
   String get msgRepairRejected;
 
+  /// No description provided for @msgHandoverOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover opened'**
+  String get msgHandoverOpened;
+
+  /// No description provided for @msgHandoverApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover approved'**
+  String get msgHandoverApproved;
+
+  /// No description provided for @msgHandoverAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit handover accepted'**
+  String get msgHandoverAccepted;
+
+  /// No description provided for @msgHandoverRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover rejected'**
+  String get msgHandoverRejected;
+
+  /// No description provided for @msgHandoverResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover preparation resumed'**
+  String get msgHandoverResumed;
+
+  /// No description provided for @msgDocumentReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Document ready'**
+  String get msgDocumentReady;
+
+  /// No description provided for @msgDocumentDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved to device'**
+  String get msgDocumentDownloaded;
+
   /// No description provided for @msgActionFailed.
   ///
   /// In en, this message translates to:

@@ -9,4 +9,6 @@ abstract final class SharedRoutes {
   static const wrongApp = '/wrong-app';
   static const forbidden = '/forbidden';
   static const profile = '/profile';
+  static const verifyDocument = '/verify/:qrToken';
+  static const verifyDocumentLookup = '/verify';
 }

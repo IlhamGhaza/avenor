@@ -55,6 +55,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get msgRepairRejected => 'Perbaikan ditolak';
 
   @override
+  String get msgHandoverOpened => 'Serah terima dibuka';
+
+  @override
+  String get msgHandoverApproved => 'Serah terima disetujui';
+
+  @override
+  String get msgHandoverAccepted => 'Serah terima unit diterima';
+
+  @override
+  String get msgHandoverRejected => 'Serah terima ditolak';
+
+  @override
+  String get msgHandoverResumed => 'Persiapan serah terima dilanjutkan';
+
+  @override
+  String get msgDocumentReady => 'Dokumen siap';
+
+  @override
+  String get msgDocumentDownloaded => 'PDF tersimpan di perangkat';
+
+  @override
   String get msgActionFailed => 'Tindakan tidak dapat diproses. Coba lagi.';
 
   @override

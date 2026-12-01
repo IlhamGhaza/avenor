@@ -22,11 +22,13 @@ class AdminShellPage extends GetView<AdminShellController> {
     this.overviewBuilder,
     this.projectsBuilder,
     this.workBuilder,
+    this.handoverBuilder,
   });
 
   final WidgetBuilder? overviewBuilder;
   final WidgetBuilder? projectsBuilder;
   final WidgetBuilder? workBuilder;
+  final WidgetBuilder? handoverBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,11 @@ class AdminShellPage extends GetView<AdminShellController> {
         icon: LucideIcons.clipboardList,
         selectedIcon: LucideIcons.clipboardList,
         label: isId ? 'Pekerjaan' : 'Work',
+      ),
+      AdaptiveDestination(
+        icon: LucideIcons.keyRound,
+        selectedIcon: LucideIcons.keyRound,
+        label: isId ? 'Serah terima' : 'Handover',
       ),
       AdaptiveDestination(
         icon: LucideIcons.menu,
@@ -92,6 +99,12 @@ class AdminShellPage extends GetView<AdminShellController> {
                 icon: LucideIcons.clipboardList,
                 headline: 'Work',
                 message: 'Inspections and defects will appear here.',
+              ),
+          3 => handoverBuilder?.call(context) ??
+              const EmptyState(
+                icon: LucideIcons.keyRound,
+                headline: 'Handover',
+                message: 'Units ready for handover will appear here.',
               ),
           _ => MorePage(
               extraSections: [

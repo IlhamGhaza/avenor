@@ -20,6 +20,10 @@ abstract final class FieldRoutes {
   static const evidenceViewer = '/field/evidence/:id';
   static const floorPlan = '/field/floor-plans/:planId';
   static const qrScan = '/field/qr-scan';
+  static const handover = '/field/handover/:unitId';
+  static const handoverSign = '/field/handover/:unitId/sign';
+  static const documents = '/field/documents';
+  static const documentViewer = '/field/documents/:id';
   static const inbox = '/field/inbox';
   static const syncCenter = '/field/sync';
   static const syncConflict = '/field/sync/conflicts/:opId';

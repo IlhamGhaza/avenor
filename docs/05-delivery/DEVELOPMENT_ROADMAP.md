@@ -129,6 +129,15 @@ Task format: **ID · task · depends on · outcome & acceptance · tests**. Size
 
 ## Phase 3 — Digital handover
 
+- [x] **M3-01** — Handover board (`A-HND-01`) + prepare screen (`A-HND-02`) with server-computed eligibility reasons & checklist
+- [x] **M3-02** — `KSignaturePad` (drawn PNG ≤ 200 KB, Undo/Clear, `"Signature"` label per A-20) + online-only signing infrastructure (`OnlineStatusChecker`, `F-HND-03`)
+- [x] **M3-03** — Inspector approval (`F-HND-01`, `approve_inspector` + signature) & PM approval (`A-HND-02`, `approve_pm` + `resume`)
+- [x] **M3-04** — Owner review (`F-HND-02`), accept + sign (`document_version_id` + signature) & reject with reason
+- [x] **M3-05** — Documents: generate (202 + job polling `pollUntilReady`), list (`F/A-DOC-01`), versions, PDF preview/download/share (`F/A-DOC-02`), Owner shell Documents tab
+- [x] **M3-06** — Public QR document verification (`GET /v1/documents/verify/{qrToken}`, `/verify/:qrToken`, deep link `/l/verify/{qrToken}`, no PII per Q-21)
+
+> Note (ADR-009): Phase 3 is **Contract-complete** targeting the real `avenor-be` API (`internal/handover`, `internal/document`; override URL via `--dart-define=API_BASE_URL=<url>`). All 60 unit, widget, golden, contrast, import-boundary, and Phase 1–3 tests pass; `dart run tool/check_imports.dart` clean (165 files, 4 entry points). Verify live **Integrated** status against staging `avenor-be`.
+
 | ID | Task | Depends | Outcome & acceptance |
 |---|---|---|---|
 | M3-01 | Handover board + prepare screen with eligibility reasons | M1-21 | FR-HND-01/02, US-HND-01 |

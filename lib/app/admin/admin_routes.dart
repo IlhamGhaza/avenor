@@ -23,6 +23,10 @@ abstract final class AdminRoutes {
   static const projectSettings = '/admin/settings/project/:id';
   static const floorPlans = '/admin/floor-plans/:projectId';
   static const unitQr = '/admin/units/:unitId/qr';
+  static const handover = '/admin/handover';
+  static const handoverDetail = '/admin/handover/:unitId';
+  static const documents = '/admin/documents';
+  static const documentViewer = '/admin/documents/:id';
   static const inbox = '/admin/inbox';
   static const more = '/admin/more';
 }
