@@ -77,6 +77,14 @@ class AuthRepositoryImpl implements AuthRepository {
         ),
       );
 
+  @override
+  Future<Result<List<UserSession>>> listSessions() =>
+      _guard(_remote.listSessions);
+
+  @override
+  Future<Result<void>> revokeSession(String sessionId) =>
+      _guard(() => _remote.revokeSession(sessionId));
+
   Future<Result<T>> _guard<T>(Future<T> Function() fn) async {
     try {
       return Ok(await fn());

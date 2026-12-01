@@ -35,6 +35,7 @@ final class AppConfig {
     required this.enableHttpLogs,
     this.sentryDsn = '',
     this.appVersion = '1.0.0+1',
+    this.tlsCertPins = const [],
   });
 
   final AppFlavor flavor;
@@ -44,6 +45,7 @@ final class AppConfig {
   final bool enableHttpLogs;
   final String sentryDsn;
   final String appVersion;
+  final List<String> tlsCertPins;
 
   String get variantName => '${flavor.name}${_capitalize(environment.name)}';
 
@@ -65,11 +67,18 @@ final class AppConfig {
       'APP_VERSION',
       defaultValue: '1.0.0+1',
     );
+    const pinsRaw = String.fromEnvironment('TLS_CERT_PINS');
 
     final environment = AppEnvironment.values.byName(envRaw);
     if (fake && environment != AppEnvironment.dev) {
       throw StateError('Fake API is only allowed in dev (ADR-009).');
     }
+
+    final pins = pinsRaw
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
 
     return AppConfig(
       flavor: flavor,
@@ -79,6 +88,7 @@ final class AppConfig {
       enableHttpLogs: environment == AppEnvironment.dev,
       sentryDsn: dsn,
       appVersion: version,
+      tlsCertPins: pins,
     );
   }
 

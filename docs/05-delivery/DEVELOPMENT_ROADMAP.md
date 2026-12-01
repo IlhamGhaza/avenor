@@ -149,6 +149,16 @@ Task format: **ID · task · depends on · outcome & acceptance · tests**. Size
 
 ## Phase 4 — Enterprise operations
 
+- [x] **M4-01** — Audit log viewer (`A-AUD-01`, `GET /v1/projects/{id}/audit`, resource/action filters, cursor pagination, adaptive `ListDetailLayout`, `from_state → to_state` & field diff viewer)
+- [x] **M4-02** — Escalation rules (`SlaEscalationRule` editor in `A-SLA-01`, `PUT /v1/projects/{id}/sla` with `after_overdue_hours`, `level`, `notify_roles`) & escalation level badges (`L1`–`L3`) in `AdminDefectsPage` / `AdminDefectDetailPage`
+- [x] **M4-03** — Contractor performance & SLA compliance analytics (`A-ANL-01`, `GET /v1/projects/{id}/analytics/contractors`, date presets/range, sorting, responsive cards with `KProgressRuler` / expanded `DataTable`, drill-down to contractor defects)
+- [x] **M4-04** — Full dashboard filters (`A-HOME-01` building + date range filters with real `avenor-be` metric array parsing; `A-DEF-01` search + status/severity/overdue/contractor filters)
+- [x] **M4-05** — Sessions management (`F/A-PRF-01`, `GET /v1/me/sessions`, `DELETE /v1/me/sessions/{id}`, current-device badge, remote sign-out confirmation, `/v1/me/*` omits `X-Organization-Id`)
+- [x] **M4-06** — Organization settings (`A-SET-02`, `GET/PATCH /v1/organization`, org name + `default_sla_hours` for new projects, `member.manage` permission gate)
+- [x] **M4-07** — Security hardening: `TlsPinningPolicy` (`--dart-define=TLS_CERT_PINS`, `ADR-020`), non-blocking `DeviceIntegrityService` root/jailbreak telemetry (`SEC-16`), ref-counted `ScreenProtectionService` + `SecureScreenGuard` with native Android `FLAG_SECURE` & iOS app-switcher blur (`SEC-14`) on signing/document verification screens
+
+> Note (ADR-009): Phase 4 is **Contract-complete** targeting the real `avenor-be` API (`internal/audit`, `internal/analytics`, `internal/organization`, `internal/identity`, `internal/project`, `internal/defect`; override URL via `--dart-define=API_BASE_URL=<url>`). All 70 unit, widget, golden, contrast, import-boundary, and Phase 1–4 tests pass; `dart run tool/check_imports.dart` clean (172 files, 4 entry points); 0 analyzer errors. Verify live **Integrated** status against staging `avenor-be`.
+
 | ID | Task | Outcome |
 |---|---|---|
 | M4-01 | Audit log viewer | FR-AUD-01 |

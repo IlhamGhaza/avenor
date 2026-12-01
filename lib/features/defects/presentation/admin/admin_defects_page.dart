@@ -28,18 +28,34 @@ import '../../domain/state_machine/defect_state_machine.dart';
 class AdminDefectsController extends GetxController {
   AdminDefectsController(
     this._repo, {
+    String? initialProjectId,
     String? initialSeverity,
+    String? initialStatus,
+    String? initialAssigneeCompanyId,
     bool initialOverdue = false,
-  })  : severityFilter = RxnString(initialSeverity),
+  })  : projectIdFilter = RxnString(initialProjectId),
+        severityFilter = RxnString(initialSeverity),
+        statusFilter = RxnString(initialStatus),
+        assigneeCompanyIdFilter = RxnString(initialAssigneeCompanyId),
         overdueOnly = initialOverdue.obs;
 
   final DefectRepository _repo;
 
   final state = Rx<ViewState<List<Defect>>>(const Loading());
+  final RxnString projectIdFilter;
   final RxnString severityFilter;
-  final statusFilter = RxnString();
+  final RxnString statusFilter;
+  final RxnString assigneeCompanyIdFilter;
   final RxBool overdueOnly;
+  final searchQuery = ''.obs;
   final selectedIds = <String>{}.obs;
+
+  bool get hasActiveFilters =>
+      severityFilter.value != null ||
+      statusFilter.value != null ||
+      assigneeCompanyIdFilter.value != null ||
+      overdueOnly.value ||
+      searchQuery.value.isNotEmpty;
 
   @override
   void onInit() {
@@ -47,12 +63,24 @@ class AdminDefectsController extends GetxController {
     load();
   }
 
+  void clearFilters() {
+    severityFilter.value = null;
+    statusFilter.value = null;
+    assigneeCompanyIdFilter.value = null;
+    overdueOnly.value = false;
+    searchQuery.value = '';
+    load();
+  }
+
   Future<void> load() async {
     state.value = const Loading();
     final res = await _repo.listDefects(
+      projectId: projectIdFilter.value,
       severity: severityFilter.value,
       status: statusFilter.value,
+      assigneeCompanyId: assigneeCompanyIdFilter.value,
       overdue: overdueOnly.value ? true : null,
+      query: searchQuery.value.trim().isEmpty ? null : searchQuery.value.trim(),
     );
     state.value = switch (res) {
       Ok(:final value) => value.isEmpty ? const Empty() : Success(value),
@@ -68,113 +96,178 @@ class AdminDefectsPage extends GetView<AdminDefectsController> {
   Widget build(BuildContext context) {
     final colors = context.kColors;
     final perms = Get.find<PermissionService>();
+    final isId = Localizations.localeOf(context).languageCode == 'id';
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(title: const Text('Defects')),
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: KSpacing.s16,
-              vertical: KSpacing.s8,
-            ),
-            child: Obx(
-              () => Row(
-                children: [
-                  FilterChip(
-                    label: const Text('Overdue'),
-                    selected: controller.overdueOnly.value,
-                    onSelected: (v) {
-                      controller.overdueOnly.value = v;
-                      controller.load();
-                    },
+      appBar: AppBar(title: Text(isId ? 'Temuan' : 'Defects')),
+      body: Obx(
+        () => KStateView<List<Defect>>(
+          state: controller.state.value,
+          onRetry: controller.load,
+          emptyBuilder: (_) => ListView(
+            padding: const EdgeInsets.all(KSpacing.s16),
+            children: [
+              _DefectsFilterBar(isId: isId),
+              const SizedBox(height: KSpacing.s16),
+              EmptyState(
+                icon: LucideIcons.checkCircle2,
+                headline:
+                    isId ? 'Tidak ada temuan cocok' : 'No matching defects',
+                message: isId
+                    ? 'Ubah filter atau tunggu inspektor melaporkan temuan.'
+                    : 'Adjust filters or wait for inspectors to report findings.',
+              ),
+            ],
+          ),
+          builder: (context, items) => ListView(
+            padding: const EdgeInsets.all(KSpacing.s16),
+            children: [
+              _DefectsFilterBar(isId: isId),
+              if (controller.selectedIds.isNotEmpty &&
+                  perms.can('defect.assign')) ...[
+                const SizedBox(height: KSpacing.s12),
+                KButton(
+                  label: 'Assign ${controller.selectedIds.length} defects',
+                  fullWidth: true,
+                  onPressed: () => Get.toNamed<void>(
+                    AdminRoutes.defectsAssign,
+                    arguments: controller.selectedIds.toList(),
                   ),
-                  const SizedBox(width: KSpacing.s8),
-                  for (final sev in const ['critical', 'major', 'minor', 'cosmetic']) ...[
-                    FilterChip(
-                      label: Text(sev),
-                      selected: controller.severityFilter.value == sev,
-                      onSelected: (v) {
-                        controller.severityFilter.value = v ? sev : null;
-                        controller.load();
-                      },
+                ),
+              ],
+              const SizedBox(height: KSpacing.s16),
+              KSection(
+                title: '${isId ? 'Temuan' : 'Defects'} (${items.length})',
+                children: [
+                  for (final d in items)
+                    KListRow(
+                      key: ValueKey('defect_${d.id}'),
+                      title: d.title,
+                      supporting:
+                          '${d.code ?? ''} · ${d.unitCode ?? d.unitId} · ${d.status}${d.escalationLevel > 0 ? ' · L${d.escalationLevel}' : ''}',
+                      leading: Checkbox(
+                        value: controller.selectedIds.contains(d.id),
+                        onChanged: (v) {
+                          if (v == true) {
+                            controller.selectedIds.add(d.id);
+                          } else {
+                            controller.selectedIds.remove(d.id);
+                          }
+                        },
+                      ),
+                      trailing: Wrap(
+                        spacing: KSpacing.s4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (d.escalationLevel > 0)
+                            StatusChip(
+                              label: 'L${d.escalationLevel}',
+                              icon: LucideIcons.alertTriangle,
+                              tone: KStatusTone.danger,
+                            ),
+                          SeverityBadge(
+                            severity: switch (d.severity) {
+                              'critical' => DefectSeverity.critical,
+                              'major' => DefectSeverity.major,
+                              'cosmetic' => DefectSeverity.cosmetic,
+                              _ => DefectSeverity.minor,
+                            },
+                            label: d.severity,
+                          ),
+                        ],
+                      ),
+                      onTap: () =>
+                          Get.toNamed<void>('/admin/defects/${d.id}'),
                     ),
-                    const SizedBox(width: KSpacing.s8),
-                  ],
                 ],
               ),
-            ),
+            ],
           ),
-          Obx(() {
-            if (controller.selectedIds.isEmpty || !perms.can('defect.assign')) {
-              return const SizedBox.shrink();
-            }
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: KSpacing.s16),
-              child: KButton(
-                label: 'Assign ${controller.selectedIds.length} defects',
-                fullWidth: true,
-                onPressed: () => Get.toNamed<void>(
-                  AdminRoutes.defectsAssign,
-                  arguments: controller.selectedIds.toList(),
-                ),
-              ),
-            );
-          }),
-          Expanded(
-            child: Obx(
-              () => KStateView<List<Defect>>(
-                state: controller.state.value,
-                onRetry: controller.load,
-                emptyBuilder: (_) => const EmptyState(
-                  icon: LucideIcons.checkCircle2,
-                  headline: 'No matching defects',
-                  message: 'Adjust filters or wait for inspectors to report findings.',
-                ),
-                builder: (context, items) => ListView(
-                  padding: const EdgeInsets.all(KSpacing.s16),
-                  children: [
-                    KSection(
-                      title: 'Defects (${items.length})',
-                      children: [
-                        for (final d in items)
-                          KListRow(
-                            title: d.title,
-                            supporting:
-                                '${d.code ?? ''} · ${d.unitCode ?? d.unitId} · ${d.status}',
-                            leading: Checkbox(
-                              value: controller.selectedIds.contains(d.id),
-                              onChanged: (v) {
-                                if (v == true) {
-                                  controller.selectedIds.add(d.id);
-                                } else {
-                                  controller.selectedIds.remove(d.id);
-                                }
-                              },
-                            ),
-                            trailing: SeverityBadge(
-                              severity: switch (d.severity) {
-                                'critical' => DefectSeverity.critical,
-                                'major' => DefectSeverity.major,
-                                'cosmetic' => DefectSeverity.cosmetic,
-                                _ => DefectSeverity.minor,
-                              },
-                              label: d.severity,
-                            ),
-                            onTap: () =>
-                                Get.toNamed<void>('/admin/defects/${d.id}'),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _DefectsFilterBar extends GetView<AdminDefectsController> {
+  const _DefectsFilterBar({required this.isId});
+
+  final bool isId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          decoration: InputDecoration(
+            hintText: isId
+                ? 'Cari kode atau judul temuan'
+                : 'Search defect code or title',
+            prefixIcon: const Icon(LucideIcons.search, size: 18),
+          ),
+          onSubmitted: (v) {
+            controller.searchQuery.value = v;
+            controller.load();
+          },
+        ),
+        const SizedBox(height: KSpacing.s8),
+        Obx(
+          () => Wrap(
+            spacing: KSpacing.s8,
+            runSpacing: KSpacing.s8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilterChip(
+                label: Text(isId ? 'Terlambat' : 'Overdue'),
+                selected: controller.overdueOnly.value,
+                onSelected: (v) {
+                  controller.overdueOnly.value = v;
+                  controller.load();
+                },
+              ),
+              for (final sev in const [
+                'critical',
+                'major',
+                'minor',
+                'cosmetic',
+              ])
+                FilterChip(
+                  label: Text(sev),
+                  selected: controller.severityFilter.value == sev,
+                  onSelected: (v) {
+                    controller.severityFilter.value = v ? sev : null;
+                    controller.load();
+                  },
+                ),
+              for (final st in const [
+                'reported',
+                'assigned',
+                'in_progress',
+                'ready_for_verification',
+                'rejected',
+                'closed',
+              ])
+                FilterChip(
+                  label: Text(st.replaceAll('_', ' ')),
+                  selected: controller.statusFilter.value == st,
+                  onSelected: (v) {
+                    controller.statusFilter.value = v ? st : null;
+                    controller.load();
+                  },
+                ),
+              if (controller.hasActiveFilters)
+                KButton(
+                  label: isId ? 'Reset' : 'Clear',
+                  variant: KButtonVariant.tertiary,
+                  isCompact: true,
+                  onPressed: controller.clearFilters,
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -313,6 +406,27 @@ class AdminDefectDetailPage extends GetView<AdminDefectDetailController> {
                     title: 'Details',
                     children: [
                       KListRow(title: d.title, supporting: d.description),
+                      if (d.escalationLevel > 0)
+                        KListRow(
+                          title: localeCode == 'id'
+                              ? 'Eskalasi SLA'
+                              : 'SLA escalation',
+                          supporting: localeCode == 'id'
+                              ? 'Level ${d.escalationLevel} — melewati batas waktu SLA'
+                              : 'Level ${d.escalationLevel} — overdue escalation active',
+                          trailing: StatusChip(
+                            label: 'L${d.escalationLevel}',
+                            icon: LucideIcons.alertTriangle,
+                            tone: KStatusTone.danger,
+                          ),
+                        ),
+                      if (d.deadlineAt != null && d.deadlineAt!.isNotEmpty)
+                        KListRow(
+                          title: localeCode == 'id'
+                              ? 'Batas waktu SLA'
+                              : 'SLA deadline',
+                          supporting: d.deadlineAt,
+                        ),
                       if (perms.can('defect.owner_visibility', d.projectId))
                         SwitchListTile(
                           title: const Text('Visible to unit owner'),

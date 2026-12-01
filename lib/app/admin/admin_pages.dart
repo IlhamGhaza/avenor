@@ -4,6 +4,9 @@ import 'package:get/get.dart';
 import '../../core/network/api_client.dart';
 import '../../core/security/permission_service.dart';
 import '../../core/security/session_service.dart';
+import '../../features/audit/data/repositories/audit_repository_impl.dart';
+import '../../features/audit/domain/repositories/audit_repository.dart';
+import '../../features/audit/presentation/admin/admin_audit_page.dart';
 import '../../features/authentication/presentation/shared/accept_invitation_page.dart';
 import '../../features/authentication/presentation/shared/auth_bindings.dart';
 import '../../features/authentication/presentation/shared/choose_organization_page.dart';
@@ -35,12 +38,14 @@ import '../../features/inspections/presentation/admin/admin_work_page.dart';
 import '../../features/members/data/repositories/member_repository_impl.dart';
 import '../../features/members/domain/repositories/member_repository.dart';
 import '../../features/members/presentation/admin/admin_members_page.dart';
+import '../../features/members/presentation/admin/admin_org_settings_page.dart';
 import '../../features/notifications/data/repositories/notification_repository_impl.dart';
 import '../../features/notifications/domain/repositories/notification_repository.dart';
 import '../../features/notifications/presentation/shared/inbox_page.dart';
 import '../../features/projects/data/datasources/project_remote_data_source.dart';
 import '../../features/projects/data/repositories/project_repository_impl.dart';
 import '../../features/projects/domain/repositories/project_repository.dart';
+import '../../features/projects/presentation/admin/admin_contractor_analytics_page.dart';
 import '../../features/projects/presentation/admin/admin_overview_view.dart';
 import '../../features/projects/presentation/admin/admin_projects_controllers.dart';
 import '../../features/projects/presentation/admin/admin_projects_views.dart';
@@ -107,6 +112,12 @@ void _ensureAdminRepos() {
   if (!Get.isRegistered<DocumentRepository>()) {
     Get.lazyPut<DocumentRepository>(
       () => DocumentRepositoryImpl(dio),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<AuditRepository>()) {
+    Get.lazyPut<AuditRepository>(
+      () => AuditRepositoryImpl(dio),
       fenix: true,
     );
   }
@@ -314,7 +325,10 @@ abstract final class AdminPages {
         Get.lazyPut(
           () => AdminDefectsController(
             Get.find(),
+            initialProjectId: Get.parameters['projectId'],
             initialSeverity: Get.parameters['severity'],
+            initialStatus: Get.parameters['status'],
+            initialAssigneeCompanyId: Get.parameters['assigneeCompanyId'],
             initialOverdue: Get.parameters['overdue'] == 'true',
           ),
         );
@@ -457,6 +471,44 @@ abstract final class AdminPages {
           ),
         );
       }),
+    ),
+    GetPage<void>(
+      name: AdminRoutes.audit,
+      page: () => const AdminAuditPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(() => AdminAuditController(Get.find(), Get.find()));
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('audit.view')],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.contractorAnalytics,
+      page: () => const AdminContractorAnalyticsPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        final pidArg = Get.arguments is String ? Get.arguments as String : null;
+        Get.lazyPut(
+          () => AdminContractorAnalyticsController(
+            Get.find(),
+            initialProjectId: pidArg ?? Get.parameters['projectId'],
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('analytics.view')],
+    ),
+    GetPage<void>(
+      name: AdminRoutes.orgSettings,
+      page: () => const AdminOrgSettingsPage(),
+      binding: BindingsBuilder(() {
+        _ensureAdminRepos();
+        Get.lazyPut(
+          () => AdminOrgSettingsController(
+            Get.find(),
+            Get.find<PermissionService>(),
+          ),
+        );
+      }),
+      middlewares: [AuthMiddleware(), PermissionMiddleware('member.manage')],
     ),
     GetPage<void>(
       name: SharedRoutes.verifyDocumentLookup,

@@ -13,6 +13,7 @@ import '../../../../core/domain/result.dart';
 import '../../../../core/domain/ui_effect.dart';
 import '../../../../core/domain/view_state.dart';
 import '../../../../core/l10n/failure_messages.dart';
+import '../../../../core/security/security_hardening.dart';
 import '../../../../design_system/components/k_button.dart';
 import '../../../../design_system/components/k_effect_listener.dart';
 import '../../../../design_system/components/k_list_row.dart';
@@ -164,7 +165,8 @@ class DocumentViewerPage extends GetView<DocumentViewerController> {
     final type = context.kType;
     final isId = Localizations.localeOf(context).languageCode == 'id';
 
-    return KEffectListener(
+    return SecureScreenGuard(
+      child: KEffectListener(
       bus: controller.effects,
       messageMapper: (k) => FailureMessages.messageForContext(context, k),
       failureMapper: (f) => FailureMessages.forContext(context, f),
@@ -499,6 +501,7 @@ class DocumentViewerPage extends GetView<DocumentViewerController> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -139,6 +139,27 @@ class AdminShellPage extends GetView<AdminShellController> {
                         trailing: Icon(LucideIcons.chevronRight, color: colors.textSecondary),
                         onTap: () => Get.toNamed<void>(AdminRoutes.contractors),
                       ),
+                    if (perms.can('analytics.view'))
+                      KListRow(
+                        title: isId ? 'Performa kontraktor' : 'Contractor performance',
+                        leading: Icon(LucideIcons.barChart3, color: colors.structural),
+                        trailing: Icon(LucideIcons.chevronRight, color: colors.textSecondary),
+                        onTap: () => Get.toNamed<void>(AdminRoutes.contractorAnalytics),
+                      ),
+                    if (perms.can('audit.view'))
+                      KListRow(
+                        title: isId ? 'Log audit' : 'Audit log',
+                        leading: Icon(LucideIcons.scrollText, color: colors.structural),
+                        trailing: Icon(LucideIcons.chevronRight, color: colors.textSecondary),
+                        onTap: () => Get.toNamed<void>(AdminRoutes.audit),
+                      ),
+                    if (perms.can('member.manage'))
+                      KListRow(
+                        title: isId ? 'Pengaturan organisasi' : 'Organization settings',
+                        leading: Icon(LucideIcons.building, color: colors.structural),
+                        trailing: Icon(LucideIcons.chevronRight, color: colors.textSecondary),
+                        onTap: () => Get.toNamed<void>(AdminRoutes.orgSettings),
+                      ),
                   ],
                 ),
               ],

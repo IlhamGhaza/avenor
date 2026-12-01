@@ -93,7 +93,8 @@ class _AvenorInterceptor extends Interceptor {
     options.headers['X-Client-Platform'] = _platformName();
 
     final isAuthOrMe = options.path.startsWith('/v1/auth/') ||
-        options.path == '/v1/me';
+        options.path == '/v1/me' ||
+        options.path.startsWith('/v1/me/');
 
     final token = await authProvider.getAccessToken();
     if (token != null && token.isNotEmpty) {

@@ -83,7 +83,18 @@ abstract interface class ProjectRepository {
     List<SlaPolicy> policies,
   );
 
-  Future<Result<AnalyticsOverview>> getAnalyticsOverview(String projectId);
+  Future<Result<AnalyticsOverview>> getAnalyticsOverview(
+    String projectId, {
+    String? buildingId,
+    String? from,
+    String? to,
+  });
+
+  Future<Result<ContractorsAnalytics>> getContractorAnalytics(
+    String projectId, {
+    String? from,
+    String? to,
+  });
 
   Future<Result<({String qrToken, String? imageUrl})>> getUnitQr(String unitId);
   Future<Result<PropertyUnit>> getUnitByQr(String qrToken);

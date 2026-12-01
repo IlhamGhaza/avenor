@@ -15,6 +15,33 @@ class MemberRepositoryImpl implements MemberRepository {
   Options _idempotent() => Options(headers: {'Idempotency-Key': IdGen.v7()});
 
   @override
+  Future<Result<OrganizationDetail>> getOrganization() => _guard(() async {
+        final res = await _dio.get<Map<String, dynamic>>('/v1/organization');
+        return OrganizationDetail.fromJson(
+          (res.data?['data'] as Map<String, dynamic>?) ?? const {},
+        );
+      });
+
+  @override
+  Future<Result<OrganizationDetail>> updateOrganization({
+    String? name,
+    Map<String, dynamic>? settings,
+  }) =>
+      _guard(() async {
+        final res = await _dio.patch<Map<String, dynamic>>(
+          '/v1/organization',
+          data: {
+            if (name != null) 'name': name.trim(),
+            if (settings != null) 'settings': settings,
+          },
+          options: _idempotent(),
+        );
+        return OrganizationDetail.fromJson(
+          (res.data?['data'] as Map<String, dynamic>?) ?? const {},
+        );
+      });
+
+  @override
   Future<Result<List<OrgMember>>> listOrgMembers({String? query}) => _guard(() async {
         final res = await _dio.get<Map<String, dynamic>>(
           '/v1/organization/members',

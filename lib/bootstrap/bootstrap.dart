@@ -10,6 +10,7 @@ import '../core/network/api_client.dart';
 import '../core/security/biometric_lock_service.dart';
 import '../core/security/permission_service.dart';
 import '../core/security/secure_store.dart';
+import '../core/security/security_hardening.dart';
 import '../core/security/session_service.dart';
 import '../core/services/app_logger.dart';
 import '../core/services/app_preferences.dart';
@@ -57,6 +58,17 @@ Future<void> bootstrap(
     serverClock: serverClock,
     adapter: remoteAdapterOverride,
   );
+  if (remoteAdapterOverride == null && config.tlsCertPins.isNotEmpty) {
+    TlsPinningPolicy(config.tlsCertPins).configureDio(
+      apiClient.raw,
+      expectedHost: config.apiBaseUrl.host,
+    );
+  }
+  final deviceIntegrity = DeviceIntegrityService(
+    logger: logger,
+    crashReporter: crashReporter,
+  )..checkAndReport();
+  final screenProtection = ScreenProtectionService();
   final authRepo = AuthRepositoryImpl(AuthRemoteDataSource(apiClient.raw));
   session.attachAuthRepository(
     authRepo,
@@ -79,6 +91,8 @@ Future<void> bootstrap(
   Get.put<ApiClient>(apiClient, permanent: true);
   Get.put<AppPreferences>(preferences, permanent: true);
   Get.put<BiometricLockService>(biometricLock, permanent: true);
+  Get.put<DeviceIntegrityService>(deviceIntegrity, permanent: true);
+  Get.put<ScreenProtectionService>(screenProtection, permanent: true);
   Get.put<SyncCoordinator>(
     SyncCoordinator(
       dbManager: dbManager,

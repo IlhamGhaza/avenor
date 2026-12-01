@@ -20,7 +20,10 @@ abstract final class AdminRoutes {
   static const sla = '/admin/sla';
   static const members = '/admin/members';
   static const contractors = '/admin/contractors';
+  static const audit = '/admin/audit';
+  static const contractorAnalytics = '/admin/analytics/contractors';
   static const projectSettings = '/admin/settings/project/:id';
+  static const orgSettings = '/admin/settings/organization';
   static const floorPlans = '/admin/floor-plans/:projectId';
   static const unitQr = '/admin/units/:unitId/qr';
   static const handover = '/admin/handover';

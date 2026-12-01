@@ -209,8 +209,34 @@ class ProjectRepositoryImpl implements ProjectRepository {
       _guard(() => _remote.updateSla(projectId, policies));
 
   @override
-  Future<Result<AnalyticsOverview>> getAnalyticsOverview(String projectId) =>
-      _guard(() => _remote.getAnalyticsOverview(projectId));
+  Future<Result<AnalyticsOverview>> getAnalyticsOverview(
+    String projectId, {
+    String? buildingId,
+    String? from,
+    String? to,
+  }) =>
+      _guard(
+        () => _remote.getAnalyticsOverview(
+          projectId,
+          buildingId: buildingId,
+          from: from,
+          to: to,
+        ),
+      );
+
+  @override
+  Future<Result<ContractorsAnalytics>> getContractorAnalytics(
+    String projectId, {
+    String? from,
+    String? to,
+  }) =>
+      _guard(
+        () => _remote.getContractorAnalytics(
+          projectId,
+          from: from,
+          to: to,
+        ),
+      );
 
   @override
   Future<Result<({String qrToken, String? imageUrl})>> getUnitQr(

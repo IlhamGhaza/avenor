@@ -179,3 +179,46 @@ final class DevicePayload {
         'device_name': deviceName,
       };
 }
+
+/// Active authenticated session (`GET /v1/me/sessions`, `FR-AUTH-07`).
+final class UserSession {
+  const UserSession({
+    required this.id,
+    required this.clientApp,
+    required this.platform,
+    required this.deviceId,
+    required this.createdAt,
+    required this.lastUsedAt,
+    required this.expiresAt,
+    this.deviceName,
+    this.appVersion,
+    this.ip,
+    this.isCurrent = false,
+  });
+
+  final String id;
+  final String clientApp;
+  final String platform;
+  final String deviceId;
+  final String? deviceName;
+  final String? appVersion;
+  final String? ip;
+  final String createdAt;
+  final String lastUsedAt;
+  final String expiresAt;
+  final bool isCurrent;
+
+  factory UserSession.fromJson(Map<String, dynamic> json) => UserSession(
+        id: json['id'] as String? ?? '',
+        clientApp: json['client_app'] as String? ?? 'field',
+        platform: json['platform'] as String? ?? 'android',
+        deviceId: json['device_id'] as String? ?? '',
+        deviceName: json['device_name'] as String?,
+        appVersion: json['app_version'] as String?,
+        ip: json['ip'] as String?,
+        createdAt: json['created_at'] as String? ?? '',
+        lastUsedAt: json['last_used_at'] as String? ?? '',
+        expiresAt: json['expires_at'] as String? ?? '',
+        isCurrent: (json['is_current'] as bool?) ?? false,
+      );
+}

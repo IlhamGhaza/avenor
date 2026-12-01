@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/network/connectivity_guard.dart';
+import '../../../../core/security/security_hardening.dart';
 import '../../../../design_system/components/k_button.dart';
 import '../../../../design_system/components/k_signature_pad.dart';
 import '../../../../design_system/tokens/k_colors.dart';
@@ -73,7 +74,8 @@ class FieldHandoverSignPage extends GetView<FieldHandoverSignController> {
     final type = context.kType;
     final isId = Localizations.localeOf(context).languageCode == 'id';
 
-    return Scaffold(
+    return SecureScreenGuard(
+      child: Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(isId ? 'Tanda tangan' : 'Signature'),
@@ -119,6 +121,7 @@ class FieldHandoverSignPage extends GetView<FieldHandoverSignController> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -38,4 +38,8 @@ abstract interface class AuthRepository {
     required String currentPassword,
     required String newPassword,
   });
+
+  Future<Result<List<UserSession>>> listSessions();
+
+  Future<Result<void>> revokeSession(String sessionId);
 }

@@ -626,7 +626,8 @@ class AdminSlaPage extends GetView<AdminSlaController> {
   @override
   Widget build(BuildContext context) {
     final colors = context.kColors;
-    final localeCode = Localizations.localeOf(context).languageCode;
+    final type = context.kType;
+    final isId = Localizations.localeOf(context).languageCode == 'id';
 
     return KEffectListener(
       bus: controller.effects,
@@ -634,7 +635,7 @@ class AdminSlaPage extends GetView<AdminSlaController> {
       failureMapper: (f) => FailureMessages.forContext(context, f),
       child: Scaffold(
         backgroundColor: colors.background,
-        appBar: AppBar(title: const Text('SLA settings')),
+        appBar: AppBar(title: Text(isId ? 'Pengaturan SLA' : 'SLA settings')),
         body: Obx(
           () => KStateView<List<SlaPolicy>>(
             state: controller.state.value,
@@ -642,10 +643,12 @@ class AdminSlaPage extends GetView<AdminSlaController> {
               final pid = controller.selectedProjectId.value;
               if (pid != null) controller.loadSla(pid);
             },
-            emptyBuilder: (_) => const EmptyState(
+            emptyBuilder: (_) => EmptyState(
               icon: LucideIcons.clock,
-              headline: 'No SLA policies',
-              message: 'Create a project first to configure SLA.',
+              headline: isId ? 'Belum ada kebijakan SLA' : 'No SLA policies',
+              message: isId
+                  ? 'Buat proyek terlebih dahulu untuk mengatur SLA.'
+                  : 'Create a project first to configure SLA.',
             ),
             builder: (context, _) => ListView(
               padding: const EdgeInsets.all(KSpacing.s16),
@@ -653,7 +656,9 @@ class AdminSlaPage extends GetView<AdminSlaController> {
                 if (controller.projects.length > 1) ...[
                   DropdownButtonFormField<String>(
                     initialValue: controller.selectedProjectId.value,
-                    decoration: const InputDecoration(labelText: 'Project'),
+                    decoration: InputDecoration(
+                      labelText: isId ? 'Proyek' : 'Project',
+                    ),
                     items: [
                       for (final p in controller.projects)
                         DropdownMenuItem(value: p.id, child: Text(p.name)),
@@ -664,29 +669,80 @@ class AdminSlaPage extends GetView<AdminSlaController> {
                   ),
                   const SizedBox(height: KSpacing.s16),
                 ],
-                KSection(
-                  title: 'Response deadlines (calendar hours)',
-                  children: [
-                    for (final p in controller.policies)
+                for (final p in controller.policies) ...[
+                  KSection(
+                    title: '${_severityLabel(p.severity, isId)} · ${p.hours}h',
+                    trailing: KButton(
+                      label: isId ? 'Tambah eskalasi' : 'Add escalation',
+                      variant: KButtonVariant.tertiary,
+                      isCompact: true,
+                      onPressed: () =>
+                          _showAddEscalationDialog(context, p.severity, isId),
+                    ),
+                    children: [
                       Padding(
                         padding: const EdgeInsets.all(KSpacing.s16),
-                        child: KTextField(
-                          label: '${p.severity} (hours)',
-                          controller: TextEditingController(text: '${p.hours}'),
-                          keyboardType: TextInputType.number,
-                          onChanged: (v) {
-                            final parsed = int.tryParse(v);
-                            if (parsed != null) {
-                              controller.updateHours(p.severity, parsed);
-                            }
-                          },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TextFormField(
+                              key: ValueKey('sla_${controller.selectedProjectId.value}_${p.severity}'),
+                              initialValue: '${p.hours}',
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: isId
+                                    ? 'Batas waktu (jam kalender)'
+                                    : 'Deadline (calendar hours)',
+                                helperText: _deadlinePreview(p.hours, isId),
+                              ),
+                              onChanged: (v) {
+                                final parsed = int.tryParse(v);
+                                if (parsed != null && parsed > 0) {
+                                  controller.updateHours(p.severity, parsed);
+                                }
+                              },
+                            ),
+                            const SizedBox(height: KSpacing.s12),
+                            if (p.escalation.isEmpty)
+                              Text(
+                                isId
+                                    ? 'Belum ada aturan eskalasi otomatis.'
+                                    : 'No automatic escalation rules configured.',
+                                style: type.caption.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              )
+                            else
+                              Column(
+                                children: [
+                                  for (var i = 0; i < p.escalation.length; i++)
+                                    KListRow(
+                                      title:
+                                          'L${p.escalation[i].level} · +${p.escalation[i].afterOverdueHours}h ${isId ? 'terlambat' : 'overdue'}',
+                                      supporting:
+                                          '${isId ? 'Notifikasi' : 'Notify'}: ${p.escalation[i].notifyRoles.map((r) => _roleLabel(r, isId)).join(', ')}',
+                                      trailing: IconButton(
+                                        tooltip: isId ? 'Hapus aturan' : 'Remove rule',
+                                        icon: Icon(
+                                          LucideIcons.trash2,
+                                          size: 18,
+                                          color: colors.dangerText,
+                                        ),
+                                        onPressed: () => controller
+                                            .removeEscalationRule(p.severity, i),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                          ],
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: KSpacing.s24),
+                    ],
+                  ),
+                  const SizedBox(height: KSpacing.s16),
+                ],
                 KButton(
-                  label: 'Save SLA',
+                  label: isId ? 'Simpan SLA' : 'Save SLA',
                   isLoading: controller.isSaving.value,
                   onPressed: controller.save,
                 ),
@@ -696,5 +752,139 @@ class AdminSlaPage extends GetView<AdminSlaController> {
         ),
       ),
     );
+  }
+
+  String _severityLabel(String severity, bool isId) => switch (severity) {
+        'critical' => isId ? 'Kritis' : 'Critical',
+        'major' => isId ? 'Mayor' : 'Major',
+        'minor' => isId ? 'Minor' : 'Minor',
+        'cosmetic' => isId ? 'Kosmetik' : 'Cosmetic',
+        _ => severity,
+      };
+
+  String _roleLabel(String role, bool isId) => switch (role) {
+        'project_manager' => isId ? 'Manajer Proyek' : 'Project Manager',
+        'org_admin' => isId ? 'Admin Org' : 'Org Admin',
+        'inspector' => isId ? 'Inspektor' : 'Inspector',
+        'contractor' => isId ? 'Kontraktor' : 'Contractor',
+        _ => role,
+      };
+
+  String _deadlinePreview(int hours, bool isId) {
+    final days = (hours / 24).toStringAsFixed(hours % 24 == 0 ? 0 : 1);
+    return isId
+        ? 'Pratinjau: sekitar $days hari sejak penugasan'
+        : 'Preview: ~$days days from assignment';
+  }
+
+  Future<void> _showAddEscalationDialog(
+    BuildContext context,
+    String severity,
+    bool isId,
+  ) async {
+    final hoursCtrl = TextEditingController(text: '24');
+    var level = 1;
+    final selectedRoles = <String>{'project_manager'};
+    const allRoles = <String>[
+      'project_manager',
+      'org_admin',
+      'inspector',
+      'contractor',
+    ];
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: Text(
+            isId
+                ? 'Tambah eskalasi (${_severityLabel(severity, isId)})'
+                : 'Add escalation (${_severityLabel(severity, isId)})',
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownButtonFormField<int>(
+                  initialValue: level,
+                  decoration: InputDecoration(
+                    labelText: isId ? 'Level eskalasi' : 'Escalation level',
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 1, child: Text('Level 1 (L1)')),
+                    DropdownMenuItem(value: 2, child: Text('Level 2 (L2)')),
+                    DropdownMenuItem(value: 3, child: Text('Level 3 (L3)')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => level = v);
+                  },
+                ),
+                const SizedBox(height: KSpacing.s12),
+                KTextField(
+                  label: isId
+                      ? 'Setelah terlambat (jam)'
+                      : 'After overdue (hours)',
+                  controller: hoursCtrl,
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: KSpacing.s12),
+                Text(
+                  isId ? 'Peran yang dinotifikasi' : 'Notify roles',
+                  style: context.kType.label,
+                ),
+                const SizedBox(height: KSpacing.s8),
+                Wrap(
+                  spacing: KSpacing.s8,
+                  runSpacing: KSpacing.s8,
+                  children: [
+                    for (final role in allRoles)
+                      FilterChip(
+                        label: Text(_roleLabel(role, isId)),
+                        selected: selectedRoles.contains(role),
+                        onSelected: (v) {
+                          setState(() {
+                            if (v) {
+                              selectedRoles.add(role);
+                            } else if (selectedRoles.length > 1) {
+                              selectedRoles.remove(role);
+                            }
+                          });
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            KButton(
+              label: isId ? 'Batal' : 'Cancel',
+              variant: KButtonVariant.tertiary,
+              isCompact: true,
+              onPressed: () => Navigator.pop(ctx),
+            ),
+            KButton(
+              label: isId ? 'Tambah' : 'Add rule',
+              isCompact: true,
+              onPressed: () {
+                final hrs = int.tryParse(hoursCtrl.text.trim()) ?? 0;
+                if (hrs < 0 || selectedRoles.isEmpty) return;
+                controller.addEscalationRule(
+                  severity,
+                  SlaEscalationRule(
+                    afterOverdueHours: hrs,
+                    level: level,
+                    notifyRoles: selectedRoles.toList(),
+                  ),
+                );
+                Navigator.pop(ctx);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    hoursCtrl.dispose();
   }
 }

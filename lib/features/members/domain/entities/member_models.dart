@@ -79,3 +79,56 @@ final class ProjectMember {
         contractorCompanyName: json['contractor_company_name'] as String?,
       );
 }
+
+/// Organization settings entity (`GET/PATCH /v1/organization`, `FR-ADM-03`).
+final class OrganizationDetail {
+  const OrganizationDetail({
+    required this.id,
+    required this.name,
+    required this.slug,
+    required this.status,
+    this.defaultSlaHours = const {
+      'critical': 24,
+      'major': 72,
+      'minor': 168,
+      'cosmetic': 336,
+    },
+    this.rawSettings = const {},
+  });
+
+  final String id;
+  final String name;
+  final String slug;
+  final String status;
+  final Map<String, int> defaultSlaHours;
+  final Map<String, dynamic> rawSettings;
+
+  factory OrganizationDetail.fromJson(Map<String, dynamic> json) {
+    final settings = (json['settings'] is Map<String, dynamic>)
+        ? json['settings'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final rawSla = settings['default_sla_hours'];
+    final sla = <String, int>{
+      'critical': 24,
+      'major': 72,
+      'minor': 168,
+      'cosmetic': 336,
+    };
+    if (rawSla is Map) {
+      for (final entry in rawSla.entries) {
+        final v = (entry.value as num?)?.toInt();
+        if (v != null && v > 0) {
+          sla[entry.key.toString()] = v;
+        }
+      }
+    }
+    return OrganizationDetail(
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      slug: json['slug'] as String? ?? '',
+      status: json['status'] as String? ?? 'active',
+      defaultSlaHours: sla,
+      rawSettings: settings,
+    );
+  }
+}

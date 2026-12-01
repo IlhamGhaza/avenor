@@ -2,6 +2,12 @@ import '../../../../core/domain/result.dart';
 import '../entities/member_models.dart';
 
 abstract interface class MemberRepository {
+  Future<Result<OrganizationDetail>> getOrganization();
+  Future<Result<OrganizationDetail>> updateOrganization({
+    String? name,
+    Map<String, dynamic>? settings,
+  });
+
   Future<Result<List<OrgMember>>> listOrgMembers({String? query});
   Future<Result<void>> inviteOrgMember({
     required String email,

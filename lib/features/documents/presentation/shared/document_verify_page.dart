@@ -6,6 +6,7 @@ import '../../../../core/domain/app_failure.dart';
 import '../../../../core/domain/enums.dart';
 import '../../../../core/domain/result.dart';
 import '../../../../core/domain/view_state.dart';
+import '../../../../core/security/security_hardening.dart';
 import '../../../../design_system/components/empty_state.dart';
 import '../../../../design_system/components/k_button.dart';
 import '../../../../design_system/components/k_list_row.dart';
@@ -86,7 +87,8 @@ class DocumentVerifyPage extends GetView<DocumentVerifyController> {
     final isId = Localizations.localeOf(context).languageCode == 'id';
     final tokenCtrl = TextEditingController(text: controller.lastToken.value);
 
-    return Scaffold(
+    return SecureScreenGuard(
+      child: Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(isId ? 'Verifikasi dokumen' : 'Verify document'),
@@ -217,6 +219,7 @@ class DocumentVerifyPage extends GetView<DocumentVerifyController> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

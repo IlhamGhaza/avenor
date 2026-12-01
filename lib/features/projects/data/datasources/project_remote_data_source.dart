@@ -264,11 +264,37 @@ class ProjectRemoteDataSource {
     return _list(res.data).map(SlaPolicy.fromJson).toList();
   }
 
-  Future<AnalyticsOverview> getAnalyticsOverview(String projectId) async {
+  Future<AnalyticsOverview> getAnalyticsOverview(
+    String projectId, {
+    String? buildingId,
+    String? from,
+    String? to,
+  }) async {
     final res = await _dio.get<Map<String, dynamic>>(
       '/v1/projects/$projectId/analytics/overview',
+      queryParameters: {
+        if (buildingId != null && buildingId.isNotEmpty)
+          'building_id': buildingId,
+        if (from != null && from.isNotEmpty) 'from': from,
+        if (to != null && to.isNotEmpty) 'to': to,
+      },
     );
     return AnalyticsOverview.fromJson(_obj(res.data));
+  }
+
+  Future<ContractorsAnalytics> getContractorAnalytics(
+    String projectId, {
+    String? from,
+    String? to,
+  }) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '/v1/projects/$projectId/analytics/contractors',
+      queryParameters: {
+        if (from != null && from.isNotEmpty) 'from': from,
+        if (to != null && to.isNotEmpty) 'to': to,
+      },
+    );
+    return ContractorsAnalytics.fromJson(_obj(res.data));
   }
 
   Future<({String qrToken, String? imageUrl})> getUnitQr(String unitId) async {

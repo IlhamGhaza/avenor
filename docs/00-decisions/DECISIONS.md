@@ -129,3 +129,10 @@
 - Product name KENSORA → **AVENOR** in all documentation, identifiers and placeholders (app names AVENOR Field / AVENOR Admin, IDs `id.avenor.*`, domains `*.avenor.id`, repos `avenor-mobile` / `avenor-be`). The original master brief in `docs/source/` keeps its old name as a historical source.
 - Visual direction "Architectural Warmth — Premium, Minimal, Precise" with Limestone / Warm Charcoal / Burnished Copper replaces brief §8 (navy/ivory/brass). Brand revision wins on name and visuals; the master brief and these ADRs still govern everything functional and technical — nothing else changes.
 - Token roles, measured contrast and the remaining sign-off items: `DESIGN_SYSTEM.md` §2 and §4 (ADR-010, Q-14).
+
+## ADR-020 — Optional build-time TLS certificate pinning (SEC-05)
+
+- **Status:** Accepted (Phase 4, M4-07)
+- **Context:** `SECURITY_MOBILE.md` SEC-05 requires TLS-only traffic (`usesCleartextTraffic=false`, ATS default) and a recorded decision on certificate pinning before production. Hardcoding a single leaf certificate pin risks bricking offline field devices on CDN/CA rotation.
+- **Decision:** Keep standard OS CA validation as the default and support opt-in SHA-256 DER certificate pinning via build-time `--dart-define=TLS_CERT_PINS=sha256/<pin1>,sha256/<backupPin>` (`TlsPinningPolicy` in `lib/core/security/security_hardening.dart`). When pins are configured in release CI, always include at least one backup pin (intermediate/next cert) before rotating.
+- **Consequence:** Zero risk of unplanned field lockouts while still enabling strict pinning per release flavor when operations manages pin rotation.

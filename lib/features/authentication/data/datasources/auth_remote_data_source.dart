@@ -1,11 +1,14 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/utils/id_gen.dart';
 import '../../domain/entities/auth_models.dart';
 
 class AuthRemoteDataSource {
   AuthRemoteDataSource(this._dio);
 
   final Dio _dio;
+
+  Options _idempotent() => Options(headers: {'Idempotency-Key': IdGen.v7()});
 
   Future<AuthTokens> login({
     required String email,
@@ -90,6 +93,7 @@ class AuthRemoteDataSource {
         if (phone != null) 'phone': phone,
         if (locale != null) 'locale': locale,
       },
+      options: _idempotent(),
     );
     final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
     return AuthUser.fromJson(data);
@@ -105,6 +109,26 @@ class AuthRemoteDataSource {
         'current_password': currentPassword,
         'new_password': newPassword,
       },
+      options: _idempotent(),
+    );
+  }
+
+  Future<List<UserSession>> listSessions() async {
+    final res = await _dio.get<Map<String, dynamic>>('/v1/me/sessions');
+    final raw = res.data?['data'];
+    if (raw is List) {
+      return raw
+          .whereType<Map<String, dynamic>>()
+          .map(UserSession.fromJson)
+          .toList();
+    }
+    return const [];
+  }
+
+  Future<void> revokeSession(String sessionId) async {
+    await _dio.delete<dynamic>(
+      '/v1/me/sessions/$sessionId',
+      options: _idempotent(),
     );
   }
 

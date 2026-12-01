@@ -51,31 +51,40 @@ final class Defect {
   final int version;
   final String syncStatus;
 
-  factory Defect.fromJson(Map<String, dynamic> json) => Defect(
-        id: json['id'] as String? ?? '',
-        projectId: json['project_id'] as String? ?? '',
-        unitId: json['unit_id'] as String? ?? '',
-        title: json['title'] as String? ?? '',
-        category: json['category'] as String? ?? 'general',
-        severity: json['severity'] as String? ?? 'minor',
-        status: json['status'] as String? ?? 'reported',
-        unitCode: json['unit_code'] as String?,
-        inspectionId: json['inspection_id'] as String?,
-        roomId: json['room_id'] as String?,
-        roomName: json['room_name'] as String?,
-        checklistItemId: json['checklist_item_id'] as String?,
-        code: json['code'] as String?,
-        description: json['description'] as String?,
-        ownerVisible: (json['owner_visible'] as bool?) ?? true,
-        assigneeCompanyId: json['assignee_company_id'] as String?,
-        assigneeCompanyName: json['assignee_company_name'] as String?,
-        technicianUserId: json['technician_user_id'] as String?,
-        deadlineAt: json['deadline_at'] as String?,
-        escalationLevel: (json['escalation_level'] as num?)?.toInt() ?? 0,
-        attemptCount: (json['attempt_count'] as num?)?.toInt() ?? 0,
-        reportedAtClient: json['reported_at_client'] as String?,
-        version: (json['version'] as num?)?.toInt() ?? 1,
-      );
+  factory Defect.fromJson(Map<String, dynamic> json) {
+    final assignee = json['assignee'] as Map<String, dynamic>?;
+    return Defect(
+      id: json['id'] as String? ?? '',
+      projectId: json['project_id'] as String? ?? '',
+      unitId: json['unit_id'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      category: json['category'] as String? ?? 'general',
+      severity: json['severity'] as String? ?? 'minor',
+      status: json['status'] as String? ?? 'reported',
+      unitCode: json['unit_code'] as String?,
+      inspectionId: json['inspection_id'] as String?,
+      roomId: json['room_id'] as String?,
+      roomName: json['room_name'] as String?,
+      checklistItemId: json['checklist_item_id'] as String?,
+      code: json['code'] as String?,
+      description: json['description'] as String?,
+      ownerVisible: (json['owner_visible'] as bool?) ?? true,
+      assigneeCompanyId: (assignee?['company_id'] as String?) ??
+          json['assignee_company_id'] as String?,
+      assigneeCompanyName: (assignee?['company_name'] as String?) ??
+          json['assignee_company_name'] as String?,
+      technicianUserId: (assignee?['technician_user_id'] as String?) ??
+          json['technician_user_id'] as String?,
+      deadlineAt:
+          (json['deadline'] as String?) ?? (json['deadline_at'] as String?),
+      escalationLevel: (json['escalation_level'] as num?)?.toInt() ?? 0,
+      attemptCount: (json['attempt'] as num?)?.toInt() ??
+          (json['attempt_count'] as num?)?.toInt() ??
+          0,
+      reportedAtClient: json['reported_at_client'] as String?,
+      version: (json['version'] as num?)?.toInt() ?? 1,
+    );
+  }
 }
 
 final class DefectEvent {

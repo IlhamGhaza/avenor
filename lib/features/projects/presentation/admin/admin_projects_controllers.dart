@@ -12,8 +12,18 @@ class AdminOverviewController extends GetxController {
   final ProjectRepository _repo;
 
   final projects = <Project>[].obs;
+  final buildings = <Building>[].obs;
   final selectedProjectId = RxnString();
+  final selectedBuildingId = RxnString();
+  final datePreset = 'all'.obs; // all | 7d | 30d | 90d | custom
+  final fromDate = RxnString();
+  final toDate = RxnString();
   final state = Rx<ViewState<AnalyticsOverview>>(const Loading());
+
+  bool get hasActiveFilters =>
+      selectedBuildingId.value != null ||
+      fromDate.value != null ||
+      toDate.value != null;
 
   @override
   void onInit() {
@@ -36,23 +46,88 @@ class AdminOverviewController extends GetxController {
         }
         selectedProjectId.value ??= value.first.id;
     }
+    await _loadBuildings();
     await loadOverview();
   }
 
   Future<void> selectProject(String projectId) async {
     selectedProjectId.value = projectId;
+    selectedBuildingId.value = null;
+    await _loadBuildings();
     await loadOverview();
+  }
+
+  Future<void> selectBuilding(String? buildingId) async {
+    selectedBuildingId.value = buildingId;
+    await loadOverview();
+  }
+
+  Future<void> setDatePreset(String preset) async {
+    datePreset.value = preset;
+    if (preset == 'all') {
+      fromDate.value = null;
+      toDate.value = null;
+    } else {
+      final now = DateTime.now().toUtc();
+      final days = switch (preset) {
+        '7d' => 7,
+        '30d' => 30,
+        '90d' => 90,
+        _ => 30,
+      };
+      fromDate.value = _isoDate(now.subtract(Duration(days: days)));
+      toDate.value = _isoDate(now);
+    }
+    await loadOverview();
+  }
+
+  Future<void> setCustomDateRange(DateTime start, DateTime end) async {
+    datePreset.value = 'custom';
+    fromDate.value = _isoDate(start);
+    toDate.value = _isoDate(end);
+    await loadOverview();
+  }
+
+  Future<void> clearFilters() async {
+    selectedBuildingId.value = null;
+    datePreset.value = 'all';
+    fromDate.value = null;
+    toDate.value = null;
+    await loadOverview();
+  }
+
+  Future<void> _loadBuildings() async {
+    final pid = selectedProjectId.value;
+    if (pid == null) return;
+    final bRes = await _repo.listBuildings(pid);
+    if (bRes case Ok(:final value)) {
+      buildings.assignAll(value);
+    } else {
+      buildings.clear();
+    }
   }
 
   Future<void> loadOverview() async {
     final pid = selectedProjectId.value;
     if (pid == null) return;
     state.value = const Loading();
-    final res = await _repo.getAnalyticsOverview(pid);
+    final res = await _repo.getAnalyticsOverview(
+      pid,
+      buildingId: selectedBuildingId.value,
+      from: fromDate.value,
+      to: toDate.value,
+    );
     state.value = switch (res) {
       Ok(:final value) => Success(value),
       Err(:final failure) => Failure(failure),
     };
+  }
+
+  static String _isoDate(DateTime dt) {
+    final y = dt.year.toString().padLeft(4, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
   }
 }
 
@@ -354,7 +429,35 @@ class AdminSlaController extends GetxController {
   void updateHours(String severity, int hours) {
     policies.assignAll([
       for (final p in policies)
-        p.severity == severity ? SlaPolicy(severity: severity, hours: hours) : p,
+        p.severity == severity ? p.copyWith(hours: hours) : p,
+    ]);
+  }
+
+  void addEscalationRule(String severity, SlaEscalationRule rule) {
+    policies.assignAll([
+      for (final p in policies)
+        if (p.severity == severity)
+          p.copyWith(
+            escalation: [...p.escalation, rule]
+              ..sort((a, b) => a.level.compareTo(b.level)),
+          )
+        else
+          p,
+    ]);
+  }
+
+  void removeEscalationRule(String severity, int index) {
+    policies.assignAll([
+      for (final p in policies)
+        if (p.severity == severity && index >= 0 && index < p.escalation.length)
+          p.copyWith(
+            escalation: [
+              for (var i = 0; i < p.escalation.length; i++)
+                if (i != index) p.escalation[i],
+            ],
+          )
+        else
+          p,
     ]);
   }
 
